@@ -39,8 +39,6 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 
 /* Nhạc nền thiền */
 .music-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
-#musicToggle{font-size:12px;padding:9px 14px;min-height:36px;border:1px solid #b68a42;background:linear-gradient(180deg,#f8edcf,#e7d3a6);color:#65451f;border-radius:22px;box-shadow:0 2px 5px #6d4b2118}
-#musicToggle[aria-pressed="true"]{background:linear-gradient(180deg,#d9bd7d,#c49a4d);color:#fff9e9}
 #musicStatus{font-size:11px;text-align:center}
 
 .question-bank-tools{display:flex;justify-content:center;margin:10px 0}
@@ -169,7 +167,7 @@ document.addEventListener("touchend",e=>{
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></head><body><main><section class="board">
 <header><h1>CHUYỂN PHÁP LUÂN</h1><h2>AI LÀ TRÍ GIẢ</h2><h2 class="gold">( SỞ VẤN PHÁP DUYÊN )</h2></header>
-<div class="music-row"><button class="help" id="musicToggle" type="button" aria-pressed="false">♪ BẬT NHẠC NỀN</button><button class="help" id="musicMode" type="button">♫ ĐỔI NHẠC: THIỀN NHẸ</button><button class="help" id="chooseMusicFile" type="button">＋ NHẠC CỦA TÔI</button><input id="musicFileInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" hidden><audio id="customMusicPlayer" controls preload="metadata" class="hidden" style="width:100%;margin-top:6px"></audio><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
+<div class="music-row"><button class="help" id="musicMode" type="button">♫ BẬT NHẠC: THIỀN NHẸ</button><button class="help" id="chooseMusicFile" type="button">＋ NHẠC CỦA TÔI</button><input id="musicFileInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" hidden><audio id="customMusicPlayer" controls preload="metadata" class="hidden" style="width:100%;margin-top:6px"></audio><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
 <div class="line"></div>
 <div class="top"><div><b id="progress">SẴN SÀNG</b><div class="sub" id="source">5 BỘ KINH NIKĀYA</div></div><div class="timer ornament"><span id="clock">60</span><small>GIÂY</small></div></div>
 <div class="bar"><i id="bar"></i></div>
@@ -732,10 +730,12 @@ const MUSIC_STYLES=[
 ];
 let musicStyleIndex=0,musicContext=null,musicNodes=[],musicTimer=null,musicOn=false,musicStep=0;
 function updateMusicControls(){
-  $("musicMode").textContent="♫ ĐỔI NHẠC: "+MUSIC_STYLES[musicStyleIndex].name;
-  $("musicToggle").textContent=musicOn?"♫ TẮT NHẠC NỀN":"♪ BẬT NHẠC NỀN";
-  $("musicToggle").setAttribute("aria-pressed",musicOn?"true":"false");
-  $("musicStatus").textContent=musicOn?"Đang phát: "+MUSIC_STYLES[musicStyleIndex].name.toLowerCase():"Nhạc nền đang tắt · Có thể bật khi muốn";
+  $("musicMode").textContent=musicOn
+    ?"♫ ĐỔI NHẠC: "+MUSIC_STYLES[musicStyleIndex].name
+    :"♫ BẬT NHẠC: "+MUSIC_STYLES[musicStyleIndex].name;
+  $("musicStatus").textContent=musicOn
+    ?"Đang phát: "+MUSIC_STYLES[musicStyleIndex].name.toLowerCase()
+    :"Nhạc nền đang tắt · Nhấn nút để bật";
 }
 function startMeditationMusic(){
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
@@ -784,13 +784,23 @@ function stopMeditationMusic(){
   }
   updateMusicControls();
 }
-$("musicToggle").onclick=()=>musicOn?stopMeditationMusic():startMeditationMusic();
 $("musicMode").onclick=()=>{
-  const wasPlaying=musicOn;
-  if(wasPlaying)stopMeditationMusic();
-  musicStyleIndex=(musicStyleIndex+1)%MUSIC_STYLES.length;
-  updateMusicControls();
-  if(wasPlaying)startMeditationMusic();
+  const player=$("customMusicPlayer");
+  if(player&&!player.paused)player.pause();
+  if(!musicOn){
+    musicStyleIndex=0;
+    startMeditationMusic();
+    return;
+  }
+  if(musicStyleIndex<MUSIC_STYLES.length-1){
+    stopMeditationMusic();
+    musicStyleIndex++;
+    startMeditationMusic();
+  }else{
+    stopMeditationMusic();
+    musicStyleIndex=0;
+    updateMusicControls();
+  }
 };
 updateMusicControls();
 let customMusicUrl=null;
