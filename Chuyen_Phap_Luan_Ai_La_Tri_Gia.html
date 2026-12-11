@@ -230,7 +230,7 @@ document.addEventListener("touchend",e=>{
 <div class="result"><h2 class="gold" id="milestoneTitle">🎉 CHÚC MỪNG!</h2><div id="rankBadge" style="margin:6px auto;padding:7px;border:1px solid #f2d17a;border-radius:6px;background:linear-gradient(135deg,#174477,#082b59);text-align:center;color:#f2d17a;font-size:11px;font-weight:900;letter-spacing:.5px">DANH HIỆU</div><p id="milestoneText"></p><p class="continue-question">ĐẠO HỮU CÓ MUỐN TIẾP TỤC KHÔNG?</p><div class="milestone-actions"><button class="btn" id="continueMilestone" type="button">🍃 TIẾP TỤC</button><button class="btn" id="stopMilestone" type="button">DỪNG LẠI</button></div></div>
 </div>
 <div id="finish" class="hidden result"><h2 class="gold">🏆 HOÀN THÀNH HÀNH TRÌNH</h2><p id="finalText"></p><div id="finishMeme" class="hidden"></div><div class="record-entry"><label for="recordName">Tên lưu danh</label><input id="recordName" maxlength="32" autocomplete="nickname" placeholder="Nhập tên hoặc pháp danh"><button class="btn" id="saveRecord" type="button">📜 GHI DANH SỬ SÁCH</button><p id="recordFeedback" class="sub" aria-live="polite"></p></div><button class="help" id="viewHallOfFame" type="button" style="width:100%;margin-top:8px">🏆 XEM BẢNG LƯU DANH SỬ</button><button class="btn" id="restart">↻ CHƠI LẠI</button></div>
-<div id="hallOfFame" class="hall-of-fame hidden" role="dialog" aria-modal="true" aria-labelledby="hallTitle"><div class="hall-card"><button id="closeHallOfFame" class="hall-close" type="button" aria-label="Đóng">✕</button><h2 class="gold" id="hallTitle">📜 LƯU DANH SỬ</h2><p class="sub">Ghi nhận những đạo hữu đã tinh tấn chinh phục thử thách.</p><div id="hallRecords"></div><p class="hall-note">Kỷ lục được lưu trên thiết bị và trình duyệt hiện tại.</p><button class="btn" id="closeHallButton" type="button">ĐÓNG</button></div></div>
+<div id="hallOfFame" class="hall-of-fame hidden" role="dialog" aria-modal="true" aria-labelledby="hallTitle"><div class="hall-card"><button id="closeHallOfFame" class="hall-close" type="button" aria-label="Đóng">✕</button><h2 class="gold" id="hallTitle">📜 LƯU DANH SỬ</h2><p class="sub">Top 10 đạo hữu có số câu trả lời đúng nhiều nhất trong thử thách 60 câu.</p><div id="hallRecords"></div><p class="hall-note">Xếp hạng theo số câu trả lời đúng. Kỷ lục được lưu trên thiết bị và trình duyệt hiện tại.</p><button class="btn" id="closeHallButton" type="button">ĐÓNG</button></div></div>
 <div class="line"></div><div class="meta">BẢNG MỐC CHINH PHỤC</div><div class="milestones" id="miles"></div>
 <div class="sub" style="text-align:center;margin-top:12px">Chúc bạn tinh tấn và mau giác ngộ.</div>
 <div class="author-credit">Tác giả: Sư Pháp Quang</div>
@@ -684,11 +684,11 @@ function readHallRecords(){
  catch(e){return [];}
 }
 function showHallOfFame(){
- const records=readHallRecords().sort((a,b)=>b.score-a.score||Number(b.completed)-Number(a.completed)||b.questions-a.questions||a.savedAt-b.savedAt).slice(0,50);
+ const records=readHallRecords().sort((a,b)=>b.score-a.score||b.questions-a.questions||Number(b.completed)-Number(a.completed)||a.savedAt-b.savedAt).slice(0,10);
  const host=$("hallRecords");
  if(!records.length){host.innerHTML='<div class="hall-empty">Chưa có đạo hữu nào ghi danh. Hãy là người đầu tiên lưu lại thành tích!</div>';}
  else{
-  host.innerHTML='<table class="hall-table"><thead><tr><th>Hạng</th><th>Đạo hữu</th><th>Điểm</th><th>Thành tựu</th></tr></thead><tbody>'+records.map((r,i)=>'<tr><td>'+ (i===0?'🥇':i===1?'🥈':i===2?'🥉':String(i+1)) +'</td><td>'+escapeHTML(r.name)+'</td><td><b>'+r.score+'/60</b></td><td>'+ (r.completed?'Hoàn thành':'Câu '+r.questions+'/60') +'</td></tr>').join('')+'</tbody></table>';
+  host.innerHTML='<table class="hall-table"><thead><tr><th>Hạng</th><th>Đạo hữu</th><th>Câu vượt qua</th></tr></thead><tbody>'+records.map((r,i)=>'<tr><td>'+ (i===0?'🥇':i===1?'🥈':i===2?'🥉':String(i+1)) +'</td><td>'+escapeHTML(r.name)+'</td><td><b>'+Math.max(0,Math.min(60,Number(r.score)||0))+'/60</b></td></tr>').join('')+'</tbody></table>';
  }
  $("hallOfFame").classList.remove("hidden");
 }
@@ -703,9 +703,9 @@ $("saveRecord").onclick=()=>{
  if(!name){$("recordFeedback").textContent="Vui lòng nhập tên hoặc pháp danh trước khi ghi danh."; $("recordName").focus();return;}
  const records=readHallRecords();
  records.push({name,score:Number(score)||0,questions:Math.min(60,Math.max(1,n+1)),completed:(n===59&&score===60),savedAt:Date.now()});
- records.sort((a,b)=>b.score-a.score||Number(b.completed)-Number(a.completed)||b.questions-a.questions||a.savedAt-b.savedAt);
+ records.sort((a,b)=>b.score-a.score||b.questions-a.questions||Number(b.completed)-Number(a.completed)||a.savedAt-b.savedAt);
  try{
-  localStorage.setItem(HALL_OF_FAME_KEY,JSON.stringify(records.slice(0,200)));
+  localStorage.setItem(HALL_OF_FAME_KEY,JSON.stringify(records.slice(0,10)));
   $("recordFeedback").textContent="Đã ghi danh thành công! Thành tích của đạo hữu đã được lưu trên thiết bị này.";
   $("saveRecord").disabled=true;
  }catch(e){$("recordFeedback").textContent="Thiết bị chưa cho phép lưu dữ liệu. Vui lòng kiểm tra cài đặt trình duyệt.";}
