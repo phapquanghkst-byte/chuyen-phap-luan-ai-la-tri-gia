@@ -119,6 +119,22 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 #adminPasswordGate input{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #c3a65f;border-radius:9px;background:#fffaf0;color:#332718;font:inherit}
 #adminPasswordGate .btn{background:#dabb77;color:#403019;border:1px solid #966f31}
 #adminPasswordGate .help{background:#dabb77;color:#403019;border:1px solid #966f31}
+
+/* Màn chúc mừng cột mốc với lá phong rơi */
+#milestone{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,35,.84);overflow:hidden}
+#milestone .result{position:relative;z-index:2;width:min(100%,390px);margin:0;padding:24px 18px;text-align:center;background:linear-gradient(145deg,#fff4d5,#e8d09a);border:3px solid #b99b58;border-radius:18px;box-shadow:0 12px 40px #0009;color:#46351d}
+#milestoneTitle{color:#8a5b18!important;font-size:21px}
+#milestone #rankBadge{background:linear-gradient(135deg,#174477,#082b59)!important}
+#milestoneText{color:#46351d;font-weight:700;line-height:1.5}
+#milestone .continue-question{font-family:Georgia,serif;font-size:20px;font-weight:900;color:#7b321b;margin:18px 0 12px}
+.milestone-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.milestone-actions button{margin:0;border-radius:12px;font-weight:900;padding:13px 8px}
+#continueMilestone{background:#dabb77;color:#403019;border:1px solid #966f31}
+#stopMilestone{background:#79502d;color:#fff4dc;border:1px solid #966f31}
+.maple-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.maple-leaf{position:absolute;top:-12vh;left:var(--left);font-size:var(--size);opacity:.96;filter:drop-shadow(0 2px 2px #24150666);animation:mapleFall var(--duration) linear var(--delay) infinite;will-change:transform}
+@keyframes mapleFall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}50%{transform:translate3d(var(--drift),55vh,0) rotate(420deg)}100%{transform:translate3d(calc(var(--drift) * -1),115vh,0) rotate(800deg)}}
+@media(prefers-reduced-motion:reduce){.maple-leaf{animation-duration:18s!important}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#cdb77f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -184,8 +200,9 @@ document.addEventListener("touchend",e=>{
 <div class="line"></div><div class="meta" style="text-align:center;margin-bottom:8px"></div>
 <div class="help-area ornament"><div class="meta" style="text-align:center;margin-bottom:8px"></div><div class="helps"><button class="help" id="fifty">½ Nhị nguyên</button><button class="help" id="aud">👥 Thưa đại chúng</button><button class="help" id="monk">🙏 Thỉnh trụ trì</button></div><div id="helpbox" class="helpbox hidden"></div></div><div id="result" class="result hidden"></div>
 </div>
-<div id="milestone" class="hidden">
-<div class="result"><h2 class="gold" id="milestoneTitle">🎉 CHÚC MỪNG!</h2><div id="rankBadge" style="margin:6px auto;padding:7px;border:1px solid #f2d17a;border-radius:6px;background:linear-gradient(135deg,#174477,#082b59);text-align:center;color:#f2d17a;font-size:11px;font-weight:900;letter-spacing:.5px">DANH HIỆU</div><p id="milestoneText"></p><p class="sub">Trò chơi sẽ tiếp tục sau 1 giây.</p></div>
+<div id="milestone" class="hidden" role="dialog" aria-modal="true" aria-labelledby="milestoneTitle">
+<div class="maple-rain" id="mapleRain" aria-hidden="true"></div>
+<div class="result"><h2 class="gold" id="milestoneTitle">🎉 CHÚC MỪNG!</h2><div id="rankBadge" style="margin:6px auto;padding:7px;border:1px solid #f2d17a;border-radius:6px;background:linear-gradient(135deg,#174477,#082b59);text-align:center;color:#f2d17a;font-size:11px;font-weight:900;letter-spacing:.5px">DANH HIỆU</div><p id="milestoneText"></p><p class="continue-question">ĐẠO HỮU CÓ MUỐN TIẾP TỤC KHÔNG?</p><div class="milestone-actions"><button class="btn" id="continueMilestone" type="button">🍃 TIẾP TỤC</button><button class="btn" id="stopMilestone" type="button">DỪNG LẠI</button></div></div>
 </div>
 <div id="finish" class="hidden result"><h2 class="gold">🏆 HOÀN THÀNH HÀNH TRÌNH</h2><p id="finalText"></p><button class="btn" id="restart">↻ CHƠI LẠI</button></div>
 <div class="line"></div><div class="meta">BẢNG MỐC CHINH PHỤC</div><div class="milestones" id="miles"></div>
@@ -366,10 +383,43 @@ function answer(choice){
  document.querySelectorAll(".ans").forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("good");else if(i===choice)b.classList.add("bad")});
  $("result").classList.remove("hidden");
  $("result").innerHTML=ok?`<b style="color:#78e2a0">🎉 CHÍNH XÁC!</b><p>${escapeHTML(q[8])}</p>`:`<b style="color:#ff9999">${choice===null?"⏰ HẾT GIỜ!":"RẤT TIẾC, CHƯA CHÍNH XÁC!"}</b><p>Đáp án đúng: ${q[7]}. ${escapeHTML(q[3+correct])}</p><p>${escapeHTML(q[8])}</p>`;
- if(!ok){$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";return}
- if((n+1)%10===0){const m=(n+1)/10;const ranks=["Cư sĩ","Xuất gia","Sa-di","Đại đức","Thượng trí thức","Pháp vương tử"];const rank=ranks[m-1];$("milestone").classList.remove("hidden");$("milestoneTitle").textContent=`🎉 CHÚC MỪNG! BẠN ĐÃ CHINH PHỤC CỘT MỐC ${m}`;$("rankBadge").textContent=`🏆 DANH HIỆU: ${rank.toUpperCase()} 🏆`;$("milestoneText").textContent=`Bạn đã trả lời đúng ${n+1} câu liên tiếp và đạt danh hiệu ${rank}. Thành tựu đáng trân trọng!`;}
- setTimeout(()=>{if(n===59){$("play").classList.add("hidden");$("milestone").classList.add("hidden");$("finish").classList.remove("hidden");$("finalText").textContent=`Hoan hỷ chúc mừng! Bạn đã hoàn thành 60 câu hỏi và đạt danh hiệu PHÁP VƯƠNG TỬ với ${score}/60 câu đúng.`;return}n++;if((n)%10===0){$("milestone").classList.add("hidden")}render()},1000);
+ if(!ok){stopVictoryMusic();$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";return}
+ if((n+1)%10===0){
+  const m=(n+1)/10,ranks=["Cư sĩ","Xuất gia","Sa-di","Đại đức","Thượng trí thức","Pháp vương tử"],rank=ranks[m-1];
+  $("milestoneTitle").textContent=`🎉 CHÚC MỪNG! BẠN ĐÃ CHINH PHỤC CỘT MỐC ${m}`;
+  $("rankBadge").textContent=`🏆 DANH HIỆU: ${rank.toUpperCase()} 🏆`;
+  $("milestoneText").textContent=`Bạn đã trả lời đúng ${n+1} câu liên tiếp và đạt danh hiệu ${rank}. Thành tựu đáng trân trọng!`;
+  createMapleRain();$("milestone").classList.remove("hidden");startVictoryMusic();return;
+ }
+ setTimeout(()=>{if(n===59){finishJourney();return}n++;render()},1000);
 }
+function createMapleRain(){
+ const rain=$("mapleRain");rain.innerHTML="";
+ for(let i=0;i<46;i++){
+  const leaf=document.createElement("span");leaf.className="maple-leaf";leaf.textContent="🍁";
+  leaf.style.setProperty("--left",(Math.random()*100)+"%");
+  leaf.style.setProperty("--size",(17+Math.random()*24)+"px");
+  leaf.style.setProperty("--duration",(5+Math.random()*7)+"s");
+  leaf.style.setProperty("--delay",(-Math.random()*11)+"s");
+  leaf.style.setProperty("--drift",(Math.random()*150-75)+"px");
+  rain.appendChild(leaf);
+ }
+}
+function finishJourney(){
+ stopVictoryMusic();$("play").classList.add("hidden");$("milestone").classList.add("hidden");$("finish").classList.remove("hidden");
+ $("finalText").textContent=`Hoan hỷ chúc mừng! Bạn đã hoàn thành 60 câu hỏi và đạt danh hiệu PHÁP VƯƠNG TỬ với ${score}/60 câu đúng.`;
+}
+$("continueMilestone").onclick=()=>{
+ stopVictoryMusic();$("milestone").classList.add("hidden");
+ if(n===59){finishJourney();return}
+ n++;render();
+};
+$("stopMilestone").onclick=()=>{
+ stopVictoryMusic();$("milestone").classList.add("hidden");$("play").classList.add("hidden");$("finish").classList.remove("hidden");
+ $("progress").textContent="KẾT THÚC";
+ $("finalText").textContent=`Đạo hữu đã dừng hành trình tại cột mốc ${n+1}/60, với ${score} câu trả lời đúng. Hoan hỷ ghi nhận sự tinh tấn!`;
+};
+
 function help(kind){
  if(!timer||locked)return;
  let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]);let box=$("helpbox");box.classList.remove("hidden");
@@ -378,6 +428,32 @@ function help(kind){
  else if(kind==="m"&&!used.m){used.m=true;$("monk").disabled=true;box.innerHTML="<b>🙏 Bần đạo gợi ý:</b><br>"+escapeHTML(q[8])}
 }
 
+// Nhạc chiến thắng nguyên bản kiểu trò chơi truyền hình: giai điệu kèn đồng "tằng tăng tăng tăng".
+let victoryContext=null,victoryTimers=[],victoryActive=false;
+function startVictoryMusic(){
+ stopVictoryMusic();
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+ if(!victoryContext)victoryContext=new AudioCtx();
+ const ctx=victoryContext;if(ctx.state==="suspended")ctx.resume();
+ victoryActive=true;
+ const melody=[659.25,783.99,987.77,783.99,880,1046.5,1318.51,1046.5];
+ const start=ctx.currentTime+0.04;
+ melody.forEach((freq,i)=>{
+  const t=start+i*.22;
+  [1,2].forEach((harmonic)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
+   osc.type="sawtooth";osc.frequency.setValueAtTime(freq*harmonic,t);
+   filter.type="lowpass";filter.frequency.value=harmonic===1?2400:3400;
+   gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(harmonic===1?.075:.018,t+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,t+.19);
+   osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+.21);
+  });
+ });
+ const id=setTimeout(()=>{if(victoryActive)startVictoryMusic();},2400);victoryTimers.push(id);
+}
+function stopVictoryMusic(){
+ victoryActive=false;victoryTimers.forEach(clearTimeout);victoryTimers=[];
+}
 // Nhạc nền thiền nguyên bản, tạo trực tiếp trong trình duyệt (không cần tải tệp âm thanh).
 let musicContext=null,musicNodes=[],musicTimer=null,musicOn=false,musicStep=0;
 function startMeditationMusic(){
@@ -431,6 +507,6 @@ $("musicToggle").onclick=()=>musicOn?stopMeditationMusic():startMeditationMusic(
 
 $("start").onclick=async()=>{try{await QUESTION_BANK_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();n=0;score=0;used={f:false,a:false,m:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
 $("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");
-$("restart").onclick=()=>{stop();n=0;score=0;seconds=60;used={f:false,a:false,m:false};$("finish").classList.add("hidden");$("milestone").classList.add("hidden");$("welcome").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="SẴN SÀNG";clock();drawMiles()};
+$("restart").onclick=()=>{stop();stopVictoryMusic();$("milestone").classList.add("hidden");n=0;score=0;seconds=60;used={f:false,a:false,m:false};$("finish").classList.add("hidden");$("milestone").classList.add("hidden");$("welcome").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="SẴN SÀNG";clock();drawMiles()};
 drawMiles();clock();
 </script></body></html>
