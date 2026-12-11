@@ -325,9 +325,22 @@ function refreshCustomQuestionList(){
   const matches=order.reduce((sum,level)=>sum+groups.get(level).length,0)+other.length;
   $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length} câu · Đang hiển thị ${matches} kết quả trong 6 thư mục theo cấp độ.`;
   const list=$("customQuestionList");list.innerHTML="";
+  const categoryQuestionNumbers=new Map();
+  DATA.forEach(q=>{
+    const category=q[0]||"Chưa phân loại";
+    categoryQuestionNumbers.set(category,(categoryQuestionNumbers.get(category)||0)+1);
+  });
+  const categoryQuestionIndex=new Map();
+  const questionNumberByIndex=new Map();
+  DATA.forEach((q,i)=>{
+    const category=q[0]||"Chưa phân loại";
+    const next=(categoryQuestionIndex.get(category)||0)+1;
+    categoryQuestionIndex.set(category,next);
+    questionNumberByIndex.set(i,next);
+  });
   function renderQuestion({q,i},container){
     const item=document.createElement("div");item.className="custom-question-item";
-    const title=document.createElement("b");title.textContent=`Câu hỏi ${i+1} · [${q[0]} · ${q[1]}] ${q[2]}`;
+    const title=document.createElement("b");title.textContent=`Câu hỏi ${questionNumberByIndex.get(i)||1} · [${q[0]} · ${q[1]}] ${q[2]}`;
     const actions=document.createElement("div");actions.className="custom-question-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Sửa";edit.className="edit-question";
     edit.onclick=()=>editQuestionAt(i);actions.append(edit);
