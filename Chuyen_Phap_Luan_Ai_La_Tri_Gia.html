@@ -388,7 +388,16 @@ function shuffleQuestions(){
       for(let i=candidates.length-1;i>0;i--){
         const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];
       }
-      const chosen=candidates.slice(0,count);
+      let chosen=candidates.slice(0,count);
+      // Khi ngân hàng chưa có đủ câu Trí giả, lấy bù câu Uyên bác rồi đến Vận dụng để vẫn đủ 60 câu.
+      if(level==="Trí giả"&&chosen.length<count){
+        const need=count-chosen.length;
+        const fallback=[];
+        ["Uyên bác","Vận dụng"].forEach(fallbackLevel=>{
+          DATA.forEach((q,i)=>{if(fallback.length<need&&q[1]===fallbackLevel&&!usedIndexes.has(i)&&!chosen.includes(i))fallback.push(i);});
+        });
+        chosen.push(...fallback);
+      }
       chosen.forEach(i=>usedIndexes.add(i));
       stage.push(...chosen);
     });
