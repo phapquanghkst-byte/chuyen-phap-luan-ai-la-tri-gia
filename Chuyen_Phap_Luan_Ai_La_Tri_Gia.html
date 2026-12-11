@@ -135,6 +135,15 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 .maple-leaf{position:absolute;top:-12vh;left:var(--left);font-size:var(--size);opacity:.96;filter:drop-shadow(0 2px 2px #24150666);animation:mapleFall var(--duration) linear var(--delay) infinite;will-change:transform}
 @keyframes mapleFall{0%{transform:translate3d(0,-12vh,0) rotate(0deg)}50%{transform:translate3d(var(--drift),55vh,0) rotate(420deg)}100%{transform:translate3d(calc(var(--drift) * -1),115vh,0) rotate(800deg)}}
 @media(prefers-reduced-motion:reduce){.maple-leaf{animation-duration:18s!important}}
+
+/* Meme vui khi trả lời sai trong 10 câu đầu */
+.wrong-meme{margin-top:14px;padding:12px;border:2px dashed #ffb1a8;border-radius:14px;background:linear-gradient(145deg,#fff0e9,#ffe0d8);color:#57221f;text-align:center;overflow:hidden;animation:memePop .38s ease-out}
+.wrong-meme .meme-heading{font-size:13px;font-weight:1000;letter-spacing:1px;color:#9b2828}
+.wrong-meme svg{display:block;width:min(100%,210px);height:auto;margin:5px auto 2px}
+.wrong-meme .meme-caption{font-size:14px;font-weight:1000;line-height:1.4}
+.wrong-meme .meme-small{margin-top:4px;font-size:11px;font-weight:700;opacity:.8}
+@keyframes memePop{0%{transform:scale(.82);opacity:0}75%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.wrong-meme{animation:none}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#cdb77f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -499,7 +508,10 @@ function answer(choice){
  if(ok)score++;
  document.querySelectorAll(".ans").forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("good");else if(i===choice)b.classList.add("bad")});
  $("result").classList.remove("hidden");
- $("result").innerHTML=ok?`<b style="color:#78e2a0">🎉 CHÍNH XÁC!</b><p>${escapeHTML(q[8])}</p>`:`<b style="color:#ff9999">${choice===null?"⏰ HẾT GIỜ!":"RẤT TIẾC, CHƯA CHÍNH XÁC!"}</b><p>Đáp án đúng: ${q[7]}. ${escapeHTML(q[3+correct])}</p><p>${escapeHTML(q[8])}</p>`;
+ const memeHtml = n < 10 ? '<div class="wrong-meme" role="img" aria-label="Ảnh chế vui khi trả lời sai"><div class="meme-heading">KHI TỰ TIN CHỌN ĐÁP ÁN...</div><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M110 8C55 8 18 40 18 88c0 33 25 53 92 53s92-20 92-53C202 40 165 8 110 8Z" fill="#ffd166" stroke="#6b3b24" stroke-width="5"/><path d="M63 62q12-14 24 0M133 62q12-14 24 0" fill="none" stroke="#40251d" stroke-width="7" stroke-linecap="round"/><ellipse cx="78" cy="84" rx="7" ry="10" fill="#40251d"/><ellipse cx="142" cy="84" rx="7" ry="10" fill="#40251d"/><path d="M82 119q28-28 56 0" fill="none" stroke="#40251d" stroke-width="7" stroke-linecap="round"/><path d="M53 83q-15 10-7 25M167 83q15 10 7 25" fill="none" stroke="#45a5e8" stroke-width="8" stroke-linecap="round"/><path d="M37 29l-13-13m162 13 13-13" stroke="#e85d4a" stroke-width="5" stroke-linecap="round"/></svg><div class="meme-caption">ỦA? ĐÁP ÁN ĐÚNG Ở ĐÂU MÀ SAO MÌNH CHỌN LẠC QUẺ VẬY?! 💀</div><div class="meme-small">Bình tĩnh đạo hữu ơi, xem lại phần giải thích nhé 😂</div></div>' : ""; 
+ $("result").innerHTML = ok
+   ? '<b style="color:#78e2a0">🎉 CHÍNH XÁC!</b><p>' + escapeHTML(q[8]) + '</p>'
+   : '<b style="color:#ff9999">' + (choice===null ? "⏰ HẾT GIỜ!" : "RẤT TIẾC, CHƯA CHÍNH XÁC!") + '</b><p>Đáp án đúng: ' + q[7] + '. ' + escapeHTML(q[3+correct]) + '</p><p>' + escapeHTML(q[8]) + '</p>' + memeHtml;
  if(!ok){stopVictoryMusic();$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";return}
  setTimeout(()=>speakLanhThay(),3000);
  if((n+1)%10===0){
