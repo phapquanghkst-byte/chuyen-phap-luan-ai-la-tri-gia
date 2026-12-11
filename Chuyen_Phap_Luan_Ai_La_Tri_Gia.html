@@ -188,7 +188,7 @@ document.addEventListener("touchend",e=>{
   <h3 class="gold">QUẢN LÝ CÂU HỎI</h3>
   <p class="sub">Câu hỏi bạn thêm sẽ được lưu trên thiết bị này và có thể xuất hiện ngẫu nhiên trong các lượt chơi.</p>
   <label>Chủ đề<input id="newCategory" maxlength="80" placeholder="Ví dụ: Tứ diệu đế"></label>
-  <label>Mức độ<select id="newDifficulty"><option>Nhận biết</option><option>Thông hiểu</option><option>Vận dụng</option><option>Nâng cao</option></select></label>
+  <label>Mức độ<select id="newDifficulty"><option>Nhận biết</option><option>Thông hiểu</option><option>Phân tích</option><option>Vận dụng</option><option>Uyên bác</option></select></label>
   <label>Nội dung câu hỏi<textarea id="newQuestion" rows="3" maxlength="600" placeholder="Nhập nội dung câu hỏi..."></textarea></label>
   <label>Phương án A<input id="newA" maxlength="300" placeholder="Đáp án A"></label>
   <label>Phương án B<input id="newB" maxlength="300" placeholder="Đáp án B"></label>
@@ -331,14 +331,14 @@ $("exportQuestions").onclick=()=>{
 QUESTION_BANK_READY.then(()=>refreshCustomQuestionList()).catch(err=>console.error("Không nạp được ngân hàng câu hỏi:",err));
 function shuffleQuestions(){
   // Mỗi cột mốc gồm 10 câu, độ khó tăng dần theo 4 mức có trong ngân hàng.
-  // Tổng thể 60 câu cân bằng: 15 Nhận biết, 15 Thông hiểu, 15 Vận dụng, 15 Phân tích/Nâng cao.
+  // Tổng thể 60 câu cân bằng: 15 Nhận biết, 15 Thông hiểu, 15 Vận dụng, 15 Phân tích/Uyên bác.
   const stages=[
     [["Nhận biết",10]],
     [["Nhận biết",5],["Thông hiểu",5]],
     [["Thông hiểu",10]],
-    [["Vận dụng",10]],
-    [["Vận dụng",5],["Phân tích",5]],
-    [["Phân tích",10]]
+    [["Thông hiểu",5],["Phân tích",5]],
+    [["Phân tích",5],["Vận dụng",5]],
+    [["Vận dụng",5],["Uyên bác",5]]
   ];
   const usedIndexes=new Set();
   questionOrder=[];
@@ -347,7 +347,7 @@ function shuffleQuestions(){
     plan.forEach(([level,count])=>{
       const candidates=[];
       DATA.forEach((q,i)=>{
-        const difficulty=(q[1]==="Nâng cao"?"Phân tích":q[1]);
+        const difficulty=q[1];
         if(difficulty===level&&!usedIndexes.has(i))candidates.push(i);
       });
       for(let i=candidates.length-1;i>0;i--){
@@ -368,9 +368,9 @@ const prizes=[
  ["CƯ SĨ","10 câu","Nhận biết"],
  ["XUẤT GIA","10 câu","Nhận biết · Thông hiểu"],
  ["SA-DI","10 câu","Thông hiểu"],
- ["ĐẠI ĐỨC","10 câu","Vận dụng"],
- ["THƯỢNG TRÍ THỨC","10 câu","Vận dụng · Phân tích"],
- ["PHÁP VƯƠNG TỬ","10 câu","Phân tích · Nâng cao"]
+ ["ĐẠI ĐỨC","10 câu","Thông hiểu · Phân tích"],
+ ["THƯỢNG TRÍ THỨC","10 câu","Phân tích · Vận dụng"],
+ ["PHÁP VƯƠNG TỬ","10 câu","Vận dụng · Uyên bác"]
 ];
 function drawMiles(){
   $("miles").innerHTML=prizes.map((x,i)=>`<div class="mile ${Math.floor(n/10)===i&&n<60?'active':''}"><b style="display:block">${x[0]}</b><small>${x[1]}</small><small style="display:block;margin-top:3px;opacity:.85">${x[2]}</small></div>`).join("");
@@ -581,11 +581,11 @@ function help(kind){
  let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]);let box=$("helpbox");box.classList.remove("hidden");
  if(kind==="h"&&!used.h){
   const current=DATA[questionOrder[n]];
-  const level=current[1]==="Nâng cao"?"Phân tích":current[1];
+  const level=current[1]==="Uyên bác"?"Phân tích":current[1];
   const alreadyInRun=new Set(questionOrder);
   const candidates=[];
   DATA.forEach((candidate,index)=>{
-   const candidateLevel=candidate[1]==="Nâng cao"?"Phân tích":candidate[1];
+   const candidateLevel=candidate[1]==="Uyên bác"?"Phân tích":candidate[1];
    if(!alreadyInRun.has(index)&&candidateLevel===level)candidates.push(index);
   });
   if(!candidates.length){
