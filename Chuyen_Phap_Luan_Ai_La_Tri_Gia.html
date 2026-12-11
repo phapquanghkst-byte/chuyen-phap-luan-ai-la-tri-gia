@@ -279,6 +279,7 @@ function editQuestionAt(index){
   $("newQuestion").focus();
 }
 $("openQuestionAdmin").onclick=async()=>{
+  speakAdminContact();
   try{await QUESTION_BANK_READY;}catch(err){alert("Chưa nạp xong ngân hàng câu hỏi. Vui lòng thử mở lại.");return;}
   $("adminPasswordError").classList.add("hidden");$("adminPasswordInput").value="";
   $("adminPasswordGate").classList.remove("hidden");$("questionAdmin").classList.add("hidden");
@@ -404,6 +405,18 @@ function readCurrentQuestion(){
 function speakLanhThay(){
  if(!("speechSynthesis" in window))return;
  const utterance=new SpeechSynthesisUtterance("Lành thay.");
+ utterance.lang="vi-VN";utterance.rate=1.18;utterance.pitch=0.92;
+ const voices=window.speechSynthesis.getVoices();
+ const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
+ const maleVietnameseVoice=vietnameseVoices.find(v=>/(^|[\\s_-])male([\\s_-]|$)|(^|[\\s_-])nam([\\s_-]|$)|masculine/i.test(v.name));
+ const vietnameseVoice=maleVietnameseVoice||vietnameseVoices[0];
+ if(vietnameseVoice)utterance.voice=vietnameseVoice;
+ window.speechSynthesis.speak(utterance);
+}
+function speakAdminContact(){
+ if(!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance("Liên hệ với Bần tăng để thêm password. Số điện thoại: không tám chín, chín tám tám, hai một tám một.");
  utterance.lang="vi-VN";utterance.rate=1.18;utterance.pitch=0.92;
  const voices=window.speechSynthesis.getVoices();
  const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
