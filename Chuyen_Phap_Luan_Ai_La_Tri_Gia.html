@@ -210,7 +210,7 @@ function editQuestionAt(index){
   $("questionAdmin").scrollIntoView({behavior:"smooth",block:"start"});
   $("newQuestion").focus();
 }
-$("openQuestionAdmin").onclick=()=>{$("questionAdmin").classList.toggle("hidden");refreshCustomQuestionList();};
+$("openQuestionAdmin").onclick=async()=>{try{await QUESTION_BANK_READY;}catch(err){alert("Chưa nạp xong ngân hàng câu hỏi. Vui lòng thử mở lại.");return;}$("questionAdmin").classList.toggle("hidden");refreshCustomQuestionList();};
 $("closeQuestionAdmin").onclick=()=>$("questionAdmin").classList.add("hidden");
 $("questionSearch").oninput=refreshCustomQuestionList;
 $("saveQuestion").onclick=()=>{
