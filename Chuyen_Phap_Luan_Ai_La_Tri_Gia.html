@@ -212,7 +212,7 @@ document.addEventListener("touchend",e=>{
 <div class="maple-rain" id="mapleRain" aria-hidden="true"></div>
 <div class="result"><h2 class="gold" id="milestoneTitle">🎉 CHÚC MỪNG!</h2><div id="rankBadge" style="margin:6px auto;padding:7px;border:1px solid #f2d17a;border-radius:6px;background:linear-gradient(135deg,#174477,#082b59);text-align:center;color:#f2d17a;font-size:11px;font-weight:900;letter-spacing:.5px">DANH HIỆU</div><p id="milestoneText"></p><p class="continue-question">ĐẠO HỮU CÓ MUỐN TIẾP TỤC KHÔNG?</p><div class="milestone-actions"><button class="btn" id="continueMilestone" type="button">🍃 TIẾP TỤC</button><button class="btn" id="stopMilestone" type="button">DỪNG LẠI</button></div></div>
 </div>
-<div id="finish" class="hidden result"><h2 class="gold">🏆 HOÀN THÀNH HÀNH TRÌNH</h2><p id="finalText"></p><button class="btn" id="restart">↻ CHƠI LẠI</button></div>
+<div id="finish" class="hidden result"><h2 class="gold">🏆 HOÀN THÀNH HÀNH TRÌNH</h2><p id="finalText"></p><div id="finishMeme" class="hidden"></div><button class="btn" id="restart">↻ CHƠI LẠI</button></div>
 <div class="line"></div><div class="meta">BẢNG MỐC CHINH PHỤC</div><div class="milestones" id="miles"></div>
 <div class="sub" style="text-align:center;margin-top:12px">Chúc bạn tinh tấn và mau giác ngộ.</div>
 <div class="author-credit">Tác giả: Sư Pháp Quang</div>
@@ -512,7 +512,7 @@ function answer(choice){
  $("result").innerHTML = ok
    ? '<b style="color:#78e2a0">🎉 CHÍNH XÁC!</b><p>' + escapeHTML(q[8]) + '</p>'
    : '<b style="color:#ff9999">' + (choice===null ? "⏰ HẾT GIỜ!" : "RẤT TIẾC, CHƯA CHÍNH XÁC!") + '</b><p>Đáp án đúng: ' + q[7] + '. ' + escapeHTML(q[3+correct]) + '</p><p>' + escapeHTML(q[8]) + '</p>' + memeHtml;
- if(!ok){stopVictoryMusic();$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";return}
+ if(!ok){stopVictoryMusic();$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";return}
  setTimeout(()=>speakLanhThay(),3000);
  if((n+1)%10===0){
   stopQuestionSpeech();
