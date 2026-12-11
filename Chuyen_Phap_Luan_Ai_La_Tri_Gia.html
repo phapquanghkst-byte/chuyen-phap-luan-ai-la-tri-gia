@@ -3,7 +3,7 @@
 <title>Chuyển Pháp Luân – Ai là Trí Giả</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#061b39;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:850px;margin:auto;padding:14px}.board{background:linear-gradient(145deg,#082b59,#0d3d70);border:2px solid #b99b58;border-radius:18px;padding:18px;box-shadow:0 12px 35px #0008}
+main{width:calc(100% - 16px);max-width:425px;margin:auto;padding:14px}.board{background:linear-gradient(145deg,#082b59,#0d3d70);border:2px solid #b99b58;border-radius:18px;padding:18px;box-shadow:0 12px 35px #0008}
 header{text-align:center;color:#f2d17a}header h1{font-size:clamp(11.8404px,2.574vw,18.5328px);margin:0}header h2{margin:4px 0;color:white;font-size:clamp(25.2px,5.6vw,35px);font-family:Georgia,"Times New Roman",serif;font-weight:800;letter-spacing:1.4px;text-shadow:0 2px 5px rgba(0,0,0,.45)}header h2.gold{font-size:clamp(11.8404px,2.574vw,18.5328px)}header p{margin:5px 0 14px;font-size:12px;letter-spacing:2px}
 .line{height:1px;background:#b99b5877;margin:13px 0}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.timer{text-align:center;color:#f2d17a;font-size:32px;font-weight:900;min-width:90px}.timer small{display:block;color:white;font-size:10px;letter-spacing:1px}.bar{height:7px;background:#ffffff35;border-radius:9px;overflow:hidden;margin:8px 0 15px}.bar>i{display:block;height:100%;background:#f2d17a;width:100%;transition:width .3s}
 .meta{color:#f2d17a;font-size:12px;font-weight:700;letter-spacing:.6px}.question{font-size:19px;font-weight:700;line-height:1.5;margin:10px 0 15px}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ans{border:1px solid #c3a65f;background:#174477;color:#fff;border-radius:11px;text-align:left;padding:14px;min-height:68px;font-size:15px;cursor:pointer}.ans.sel{background:#795c24;border:2px solid #f2d17a}.ans.good{background:#17643e}.ans.bad{background:#852e2e}.ans:disabled{cursor:default;opacity:.95}.helps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.help,.btn{border:1px solid #c3a65f;background:#254b78;color:white;border-radius:10px;padding:11px 7px;font-weight:700;cursor:pointer}.help:disabled{opacity:.4}.btn{background:#e2bd60;color:#102747;border:0;width:100%;font-size:16px;padding:14px;margin-top:12px}.helpbox,.result{background:#062247;border-radius:10px;padding:12px;margin-top:12px;line-height:1.5}.hidden{display:none!important}.milestones{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5px}.mile{background:#174477;border-radius:4px;text-align:center;padding:4px 2px;font-size:6px}.mile.active{background:#d7b75e;color:#142b4a;font-weight:900}.sub{font-size:12px;color:#d5e5fa}.gold{color:#f2d17a}
@@ -59,6 +59,40 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 .custom-question-actions button{float:none;padding:5px 10px}
 .custom-question-actions .edit-question{background:#92713c;color:#fff8e8}
 .custom-question-actions .delete-question{background:#8b4a36;color:white}
+
+/* VIEN TRE TRUC - ban cong khai */
+.board{
+ position:relative;
+ border:7px solid transparent;
+ border-radius:22px;
+ background:
+  linear-gradient(145deg,#fbf3dc,#ead9ad) padding-box,
+  repeating-linear-gradient(90deg,#4f6f35 0 5px,#8da65a 5px 8px,#d4bd78 8px 10px,#6e8b45 10px 14px,#3f5d2d 14px 17px) border-box;
+ box-shadow:0 12px 35px #4b351b44,inset 0 0 0 1px #d9c58b;
+}
+.board:before,.board:after{content:"";position:absolute;pointer-events:none;z-index:2;border-radius:15px}
+.board:before{
+ inset:5px;border:1px solid rgba(224,207,145,.85);
+ background:
+ radial-gradient(ellipse at 8px 8px,#d9c78d 0 2px,transparent 2.8px),
+ radial-gradient(ellipse at calc(100% - 8px) 8px,#d9c78d 0 2px,transparent 2.8px),
+ radial-gradient(ellipse at 8px calc(100% - 8px),#d9c78d 0 2px,transparent 2.8px),
+ radial-gradient(ellipse at calc(100% - 8px) calc(100% - 8px),#d9c78d 0 2px,transparent 2.8px);
+}
+.board:after{inset:-4px;border:1px solid rgba(75,96,46,.8)}
+/* Mau khung hien ket qua tro giup */
+.help-area #helpbox{
+ margin-top:12px;padding:13px 14px;border:2px solid #66834a;border-radius:12px;
+ background:linear-gradient(145deg,#f0f4df,#dce8c7);color:#294326;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 3px 9px rgba(66,82,43,.15);
+ line-height:1.55;font-size:14px;
+}
+.help-area #helpbox b{color:#385b2e}
+.help-area .help:disabled{
+ opacity:1;color:#fff9e9;background:linear-gradient(145deg,#718b50,#4d6b38);
+ border-color:#3e5c30;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);
+}
+
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#cdb77f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -67,7 +101,7 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></head><body><main><section class="board">
 <header><h1>CHUYỂN PHÁP LUÂN</h1><h2>AI LÀ TRÍ GIẢ</h2><h2 class="gold">( SỞ VẤN PHÁP DUYÊN )</h2></header>
-<div class="music-row"><button class="help" id="musicToggle" type="button" aria-pressed="false">♪ BẬT NHẠC THIỀN</button><span id="musicStatus" class="sub">Nhạc nền nhẹ nhàng · Có thể tắt bất cứ lúc nào</span></div>
+<div class="music-row"><button class="help" id="musicToggle" type="button" aria-pressed="false">♪ BẬT NHẠC THIỀN</button><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
 <div class="line"></div>
 <div class="top"><div><b id="progress">SẴN SÀNG</b><div class="sub" id="source">5 BỘ KINH NIKĀYA</div></div><div class="timer ornament"><span id="clock">60</span><small>GIÂY</small></div></div>
 <div class="bar"><i id="bar"></i></div>
@@ -99,7 +133,7 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 <div class="question" id="question"></div>
 <div class="answers" id="answers"></div>
 <div class="line"></div><div class="meta" style="text-align:center;margin-bottom:8px"></div>
-<div class="help-area ornament"><div class="meta" style="text-align:center;margin-bottom:8px"></div><div class="helps"><button class="help" id="fifty">½ 50/50</button><button class="help" id="aud">👥 Khảo chúng sanh</button><button class="help" id="monk">🙏 Hỏi bần đạo</button></div><div id="helpbox" class="helpbox hidden"></div></div><div id="result" class="result hidden"></div>
+<div class="help-area ornament"><div class="meta" style="text-align:center;margin-bottom:8px"></div><div class="helps"><button class="help" id="fifty">½ Nhị nguyên</button><button class="help" id="aud">👥 Thưa đại chúng</button><button class="help" id="monk">🙏 Thỉnh trụ trì</button></div><div id="helpbox" class="helpbox hidden"></div></div><div id="result" class="result hidden"></div>
 </div>
 <div id="milestone" class="hidden">
 <div class="result"><h2 class="gold" id="milestoneTitle">🎉 CHÚC MỪNG!</h2><div id="rankBadge" style="margin:6px auto;padding:7px;border:1px solid #f2d17a;border-radius:6px;background:linear-gradient(135deg,#174477,#082b59);text-align:center;color:#f2d17a;font-size:11px;font-weight:900;letter-spacing:.5px">DANH HIỆU</div><p id="milestoneText"></p><p class="sub">Trò chơi sẽ tiếp tục sau 1 giây.</p></div>
@@ -317,7 +351,7 @@ function stopMeditationMusic(){
 }
 $("musicToggle").onclick=()=>musicOn?stopMeditationMusic():startMeditationMusic();
 
-$("start").onclick=()=>{startMeditationMusic();shuffleQuestions();n=0;score=0;used={f:false,a:false,m:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
+$("start").onclick=()=>{shuffleQuestions();n=0;score=0;used={f:false,a:false,m:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
 $("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");
 $("restart").onclick=()=>{stop();n=0;score=0;seconds=60;used={f:false,a:false,m:false};$("finish").classList.add("hidden");$("milestone").classList.add("hidden");$("welcome").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="SẴN SÀNG";clock();drawMiles()};
 drawMiles();clock();
