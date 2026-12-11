@@ -113,6 +113,12 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
  }
 }
 
+
+.admin-password-error{color:#ffb3a8;font-weight:700;margin:8px 0}
+#adminPasswordGate label{display:block;margin:10px 0;color:#f2d17a;font-size:13px;font-weight:700}
+#adminPasswordGate input{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #c3a65f;border-radius:9px;background:#fffaf0;color:#332718;font:inherit}
+#adminPasswordGate .btn{background:#dabb77;color:#403019;border:1px solid #966f31}
+#adminPasswordGate .help{background:#dabb77;color:#403019;border:1px solid #966f31}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#cdb77f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -128,6 +134,15 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 <div id="welcome"><p class="question">Kính mời đạo hữu ngồi xuống bồ đoàn và cùng nhau ôn lại pháp duyên.</p><button class="btn" id="start">▶ BẮT ĐẦU TRÒ CHƠI</button></div>
 <div class="question-bank-tools">
   <button class="help" id="openQuestionAdmin" type="button">＋ THÊM CÂU HỎI</button>
+</div>
+</div>
+<div id="adminPasswordGate" class="question-admin hidden" role="dialog" aria-modal="true" aria-labelledby="adminPasswordTitle">
+  <h3 class="gold" id="adminPasswordTitle">MỞ KHÓA QUẢN LÝ CÂU HỎI</h3>
+  <p class="sub">Vui lòng nhập mật khẩu để tiếp tục.</p>
+  <label>Mật khẩu<input id="adminPasswordInput" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu"></label>
+  <p id="adminPasswordError" class="admin-password-error hidden" role="alert">Mật khẩu chưa chính xác. Vui lòng thử lại.</p>
+  <button class="btn" id="unlockQuestionAdmin" type="button">MỞ KHÓA</button>
+  <button class="help" id="cancelAdminPassword" type="button" style="width:100%;margin-top:8px">ĐÓNG</button>
 </div>
 <section id="questionAdmin" class="question-admin hidden" aria-label="Quản lý ngân hàng câu hỏi">
   <h3 class="gold">QUẢN LÝ CÂU HỎI</h3>
@@ -231,7 +246,22 @@ function editQuestionAt(index){
   $("questionAdmin").scrollIntoView({behavior:"smooth",block:"start"});
   $("newQuestion").focus();
 }
-$("openQuestionAdmin").onclick=async()=>{try{await QUESTION_BANK_READY;}catch(err){alert("Chưa nạp xong ngân hàng câu hỏi. Vui lòng thử mở lại.");return;}$("questionAdmin").classList.toggle("hidden");refreshCustomQuestionList();};
+$("openQuestionAdmin").onclick=async()=>{
+  try{await QUESTION_BANK_READY;}catch(err){alert("Chưa nạp xong ngân hàng câu hỏi. Vui lòng thử mở lại.");return;}
+  $("adminPasswordError").classList.add("hidden");$("adminPasswordInput").value="";
+  $("adminPasswordGate").classList.remove("hidden");$("questionAdmin").classList.add("hidden");
+  $("adminPasswordInput").focus();
+};
+$("unlockQuestionAdmin").onclick=()=>{
+  if($("adminPasswordInput").value==="Suphapquang"){
+    $("adminPasswordGate").classList.add("hidden");$("adminPasswordError").classList.add("hidden");
+    $("questionAdmin").classList.remove("hidden");refreshCustomQuestionList();
+  }else{
+    $("adminPasswordError").classList.remove("hidden");$("adminPasswordInput").value="";$("adminPasswordInput").focus();
+  }
+};
+$("adminPasswordInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlockQuestionAdmin").click();});
+$("cancelAdminPassword").onclick=()=>{$("adminPasswordGate").classList.add("hidden");$("adminPasswordInput").value="";};
 $("closeQuestionAdmin").onclick=()=>$("questionAdmin").classList.add("hidden");
 $("questionSearch").oninput=refreshCustomQuestionList;
 $("saveQuestion").onclick=()=>{
