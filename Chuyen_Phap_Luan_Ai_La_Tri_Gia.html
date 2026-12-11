@@ -54,6 +54,11 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 .custom-question-list{display:grid;gap:7px;margin:10px 0}
 .custom-question-item{padding:9px;border:1px solid #ddc99e;border-radius:8px;background:#fffaf0;font-size:12px}
 .custom-question-item button{float:right;border:0;background:#8b4a36;color:white;border-radius:6px;padding:5px 8px}
+
+.custom-question-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.custom-question-actions button{float:none;padding:5px 10px}
+.custom-question-actions .edit-question{background:#92713c;color:#fff8e8}
+.custom-question-actions .delete-question{background:#8b4a36;color:white}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#cdb77f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -83,8 +88,9 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
   <label>Đáp án đúng<select id="newCorrect"><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
   <label>Giải thích đáp án<textarea id="newExplanation" rows="3" maxlength="1000" placeholder="Giải thích ngắn gọn..."></textarea></label>
   <label>Nguồn tham khảo (không bắt buộc)<input id="newSource" maxlength="500" placeholder="Tên kinh, bài kinh hoặc đường dẫn"></label>
-  <div class="admin-actions"><button class="btn" id="saveQuestion" type="button">LƯU CÂU HỎI</button><button class="help" id="closeQuestionAdmin" type="button">ĐÓNG</button></div>
+  <div class="admin-actions"><button class="btn" id="saveQuestion" type="button">LƯU CÂU HỎI</button><button class="help hidden" id="cancelEditQuestion" type="button">HỦY SỬA</button><button class="help" id="closeQuestionAdmin" type="button">ĐÓNG</button></div>
   <div id="customQuestionCount" class="sub"></div>
+  <label>Tìm câu hỏi cần chỉnh sửa<input id="questionSearch" type="search" placeholder="Tìm theo nội dung, chủ đề hoặc mức độ..."></label>
   <div id="customQuestionList" class="custom-question-list"></div>
   <p class="sub">Lưu ý: dữ liệu được lưu trong trình duyệt của thiết bị hiện tại. Hãy xuất bản sao lưu định kỳ nếu bạn đổi máy hoặc xóa dữ liệu trình duyệt.</p>
   <button class="help" id="exportQuestions" type="button">↓ XUẤT BẢN SAO CÂU HỎI (.JSON)</button>
@@ -108,55 +114,126 @@ const $=id=>document.getElementById(id);
 let questionOrder=[];
 
 const CUSTOM_KEY="chuyenPhapLuan_customQuestions_v1";
-let customQuestions=[];
+const OVERRIDE_KEY="chuyenPhapLuan_questionOverrides_v1";
+let customQuestions=[],questionOverrides={};
 try{customQuestions=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");if(!Array.isArray(customQuestions))customQuestions=[];}catch(e){customQuestions=[];}
+try{questionOverrides=JSON.parse(localStorage.getItem(OVERRIDE_KEY)||"{}");if(!questionOverrides||typeof questionOverrides!=="object")questionOverrides={};}catch(e){questionOverrides={};}
+Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<DATA.length)DATA[index]=questionOverrides[k];});
 DATA.push(...customQuestions);
 function saveCustomQuestions(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customQuestions));}
+function saveQuestionOverrides(){localStorage.setItem(OVERRIDE_KEY,JSON.stringify(questionOverrides));}
+let editingQuestionIndex=null;
 function refreshCustomQuestionList(){
-  $("customQuestionCount").textContent=`Đã thêm ${customQuestions.length} câu hỏi riêng.`;
+  const query=($("questionSearch").value||"").trim().toLocaleLowerCase("vi");
+  const matches=[];
+  DATA.forEach((q,i)=>{
+    const hay=[q[0],q[1],q[2],q[3],q[4],q[5],q[6]].join(" ").toLocaleLowerCase("vi");
+    if(!query||hay.includes(query))matches.push({q,i});
+  });
+  $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length} câu · Đang hiển thị toàn bộ ${matches.length} kết quả. Có thể sửa cả câu gốc và câu tự thêm.`;
   const list=$("customQuestionList");list.innerHTML="";
-  customQuestions.forEach((q,i)=>{
+  matches.forEach(({q,i})=>{
     const item=document.createElement("div");item.className="custom-question-item";
-    const title=document.createElement("b");title.textContent=`${i+1}. [${q[0]}] ${q[2]}`;
-    const del=document.createElement("button");del.type="button";del.textContent="Xóa";
-    del.onclick=()=>{if(!confirm("Bạn có chắc muốn xóa câu hỏi này?"))return;customQuestions.splice(i,1);DATA.splice(600+i,1);saveCustomQuestions();refreshCustomQuestionList();};
-    item.append(del,title);list.appendChild(item);
+    const title=document.createElement("b");title.textContent=`${i<600?"Câu gốc "+(i+1):"Câu thêm "+(i-599)} · [${q[0]} · ${q[1]}] ${q[2]}`;
+    const actions=document.createElement("div");actions.className="custom-question-actions";
+    const edit=document.createElement("button");edit.type="button";edit.textContent="Sửa";edit.className="edit-question";
+    edit.onclick=()=>editQuestionAt(i);
+    actions.append(edit);
+    if(i>=600){
+      const del=document.createElement("button");del.type="button";del.textContent="Xóa";del.className="delete-question";
+      del.onclick=()=>{if(!confirm("Bạn có chắc muốn xóa câu hỏi bổ sung này?"))return;const ci=i-600;customQuestions.splice(ci,1);DATA.splice(i,1);saveCustomQuestions();refreshCustomQuestionList();if(editingQuestionIndex===i)clearQuestionForm();};
+      actions.append(del);
+    }
+    item.append(title,actions);list.appendChild(item);
   });
 }
-function clearQuestionForm(){["newCategory","newQuestion","newA","newB","newC","newD","newExplanation","newSource"].forEach(id=>$(id).value="");$("newDifficulty").value="Nhận biết";$("newCorrect").value="A";}
+function clearQuestionForm(){
+  ["newCategory","newQuestion","newA","newB","newC","newD","newExplanation","newSource"].forEach(id=>$(id).value="");
+  $("newDifficulty").value="Nhận biết";$("newCorrect").value="A";
+  editingQuestionIndex=null;$("saveQuestion").textContent="LƯU CÂU HỎI";
+  if($("cancelEditQuestion"))$("cancelEditQuestion").classList.add("hidden");
+}
+function editQuestionAt(index){
+  const q=DATA[index];if(!q)return;editingQuestionIndex=index;
+  $("newCategory").value=q[0];$("newDifficulty").value=q[1];$("newQuestion").value=q[2];
+  $("newA").value=q[3];$("newB").value=q[4];$("newC").value=q[5];$("newD").value=q[6];
+  $("newCorrect").value=q[7];$("newExplanation").value=q[8];$("newSource").value=q[9]||"";
+  $("saveQuestion").textContent="CẬP NHẬT CÂU HỎI";
+  $("cancelEditQuestion").classList.remove("hidden");
+  $("questionAdmin").scrollIntoView({behavior:"smooth",block:"start"});
+  $("newQuestion").focus();
+}
 $("openQuestionAdmin").onclick=()=>{$("questionAdmin").classList.toggle("hidden");refreshCustomQuestionList();};
 $("closeQuestionAdmin").onclick=()=>$("questionAdmin").classList.add("hidden");
+$("questionSearch").oninput=refreshCustomQuestionList;
 $("saveQuestion").onclick=()=>{
   const ids=["newCategory","newQuestion","newA","newB","newC","newD","newExplanation"];
   if(ids.some(id=>!$(id).value.trim())){alert("Vui lòng điền chủ đề, câu hỏi, đủ 4 phương án và phần giải thích.");return;}
-  const q=[$("newCategory").value.trim(),$("newDifficulty").value,$("newQuestion").value.trim(),$("newA").value.trim(),$("newB").value.trim(),$("newC").value.trim(),$("newD").value.trim(),$("newCorrect").value,$("newExplanation").value.trim(),$("newSource").value.trim(),"Câu hỏi do người quản lý bổ sung"];
-  customQuestions.push(q);DATA.push(q);saveCustomQuestions();clearQuestionForm();refreshCustomQuestionList();
-  alert("Đã lưu câu hỏi. Câu hỏi sẽ được đưa vào lượt chơi ngẫu nhiên tiếp theo.");
+  const q=[$("newCategory").value.trim(),$("newDifficulty").value,$("newQuestion").value.trim(),$("newA").value.trim(),$("newB").value.trim(),$("newC").value.trim(),$("newD").value.trim(),$("newCorrect").value,$("newExplanation").value.trim(),$("newSource").value.trim(),editingQuestionIndex!==null?DATA[editingQuestionIndex][10]:"Câu hỏi do người quản lý bổ sung"];
+  if(editingQuestionIndex!==null){
+    const index=editingQuestionIndex;DATA[index]=q;
+    if(index<600){questionOverrides[index]=q;saveQuestionOverrides();}
+    else{customQuestions[index-600]=q;saveCustomQuestions();}
+    clearQuestionForm();refreshCustomQuestionList();
+    alert("Đã cập nhật câu hỏi thành công trên thiết bị này.");
+  }else{
+    customQuestions.push(q);DATA.push(q);saveCustomQuestions();clearQuestionForm();refreshCustomQuestionList();
+    alert("Đã lưu câu hỏi. Câu hỏi sẽ được đưa vào lượt chơi ngẫu nhiên tiếp theo.");
+  }
 };
+$("cancelEditQuestion").onclick=()=>clearQuestionForm();
 $("exportQuestions").onclick=()=>{
-  const blob=new Blob([JSON.stringify(customQuestions,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="cau-hoi-bo-sung-chuyen-phap-luan.json";a.click();URL.revokeObjectURL(url);
+  const backup={customQuestions,questionOverrides};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sao-luu-ngan-hang-chuyen-phap-luan.json";a.click();URL.revokeObjectURL(url);
 };
 refreshCustomQuestionList();
 function shuffleQuestions(){
+  // Mỗi cột mốc gồm 10 câu, độ khó tăng dần theo 4 mức có trong ngân hàng.
+  // Tổng thể 60 câu cân bằng: 15 Nhận biết, 15 Thông hiểu, 15 Vận dụng, 15 Phân tích/Nâng cao.
+  const stages=[
+    [["Nhận biết",10]],
+    [["Nhận biết",5],["Thông hiểu",5]],
+    [["Thông hiểu",10]],
+    [["Vận dụng",10]],
+    [["Vận dụng",5],["Phân tích",5]],
+    [["Phân tích",10]]
+  ];
+  const usedIndexes=new Set();
   questionOrder=[];
-  for(let block=0;block<6;block++){
-    const pool=Array.from({length:100},(_,i)=>block*100+i);
-    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-    questionOrder.push(...pool.slice(0,10));
-  }
-  if(customQuestions.length){
-    const customIndexes=Array.from({length:customQuestions.length},(_,i)=>600+i);
-    for(let i=customIndexes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[customIndexes[i],customIndexes[j]]=[customIndexes[j],customIndexes[i]];}
-    const slots=Array.from({length:60},(_,i)=>i);
-    for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]];}
-    const count=Math.min(customIndexes.length,60);
-    for(let i=0;i<count;i++)questionOrder[slots[i]]=customIndexes[i];
-  }
+  stages.forEach(plan=>{
+    const stage=[];
+    plan.forEach(([level,count])=>{
+      const candidates=[];
+      DATA.forEach((q,i)=>{
+        const difficulty=(q[1]==="Nâng cao"?"Phân tích":q[1]);
+        if(difficulty===level&&!usedIndexes.has(i))candidates.push(i);
+      });
+      for(let i=candidates.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];
+      }
+      const chosen=candidates.slice(0,count);
+      chosen.forEach(i=>usedIndexes.add(i));
+      stage.push(...chosen);
+    });
+    for(let i=stage.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));[stage[i],stage[j]]=[stage[j],stage[i]];
+    }
+    questionOrder.push(...stage);
+  });
 }
 let n=0,seconds=60,timer=null,locked=false,selected=null,used={f:false,a:false,m:false},score=0;
-const prizes=[["CƯ SĨ","10 câu"],["XUẤT GIA","10 câu"],["SA-DI","10 câu"],["ĐẠI ĐỨC","10 câu"],["THƯỢNG TRÍ THỨC","10 câu"],["PHÁP VƯƠNG TỬ","10 câu"]];
-function drawMiles(){ $("miles").innerHTML=prizes.map((x,i)=>`<div class="mile ${Math.floor(n/10)===i&&n<60?'active':''}"><b style="display:block">${x[0]}</b><small>${x[1]}</small></div>`).join("");}
+const prizes=[
+ ["CƯ SĨ","10 câu","Nhận biết"],
+ ["XUẤT GIA","10 câu","Nhận biết · Thông hiểu"],
+ ["SA-DI","10 câu","Thông hiểu"],
+ ["ĐẠI ĐỨC","10 câu","Vận dụng"],
+ ["THƯỢNG TRÍ THỨC","10 câu","Vận dụng · Phân tích"],
+ ["PHÁP VƯƠNG TỬ","10 câu","Phân tích · Nâng cao"]
+];
+function drawMiles(){
+  $("miles").innerHTML=prizes.map((x,i)=>`<div class="mile ${Math.floor(n/10)===i&&n<60?'active':''}"><b style="display:block">${x[0]}</b><small>${x[1]}</small><small style="display:block;margin-top:3px;opacity:.85">${x[2]}</small></div>`).join("");
+}
 function stop(){if(timer){clearInterval(timer);timer=null}}
 function clock(){ $("clock").textContent=seconds;$("bar").style.width=(seconds/60*100)+"%";$("clock").style.color=seconds<=10?"#ff7777":"#f2d17a";}
 function runClock(){stop();seconds=60;clock();timer=setInterval(()=>{seconds--;clock();if(seconds<=0){stop();answer(null)}},1000)}
