@@ -437,7 +437,7 @@ function answer(choice){
   $("milestoneText").textContent=`Bạn đã trả lời đúng ${n+1} câu liên tiếp và đạt danh hiệu ${rank}. Thành tựu đáng trân trọng!`;
   createMapleRain();$("milestone").classList.remove("hidden");startVictoryMusic();return;
  }
- setTimeout(()=>{if(n===59){finishJourney();return}n++;render()},1000);
+ setTimeout(()=>{if(n===59){finishJourney();return}n++;render()},5000);
 }
 function createMapleRain(){
  const rain=$("mapleRain");rain.innerHTML="";
