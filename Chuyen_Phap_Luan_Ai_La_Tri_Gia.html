@@ -420,6 +420,28 @@ function speakLanhThay(){
  if(vietnameseVoice)utterance.voice=vietnameseVoice;
  window.speechSynthesis.speak(utterance);
 }
+
+// Tự động đọc toàn bộ nội dung đang hiển thị trên bảng chúc mừng mỗi khi đạt mốc 10 câu.
+function speakMilestoneAnnouncement(){
+ if(!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ const parts=[
+  $("milestoneTitle")?.textContent,
+  $("rankBadge")?.textContent,
+  $("milestoneText")?.textContent,
+  document.querySelector("#milestone .continue-question")?.textContent,
+  $("continueMilestone")?.textContent,
+  $("stopMilestone")?.textContent
+ ].filter(Boolean);
+ const utterance=new SpeechSynthesisUtterance(parts.join(". "));
+ utterance.lang="vi-VN";utterance.rate=1.08;utterance.pitch=0.92;
+ const voices=window.speechSynthesis.getVoices();
+ const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
+ const maleVietnameseVoice=vietnameseVoices.find(v=>/(^|[\\s_-])male([\\s_-]|$)|(^|[\\s_-])nam([\\s_-]|$)|masculine/i.test(v.name));
+ const vietnameseVoice=maleVietnameseVoice||vietnameseVoices[0];
+ if(vietnameseVoice)utterance.voice=vietnameseVoice;
+ window.speechSynthesis.speak(utterance);
+}
 function speakAdminContact(){
  if(!("speechSynthesis" in window))return;
  window.speechSynthesis.cancel();
@@ -513,15 +535,15 @@ function answer(choice){
    ? '<b style="color:#78e2a0">🎉 CHÍNH XÁC!</b><p>' + escapeHTML(q[8]) + '</p>'
    : '<b style="color:#ff9999">' + (choice===null ? "⏰ HẾT GIỜ!" : "RẤT TIẾC, CHƯA CHÍNH XÁC!") + '</b><p>Đáp án đúng: ' + q[7] + '. ' + escapeHTML(q[3+correct]) + '</p><p>' + escapeHTML(q[8]) + '</p>' + memeHtml;
  if(!ok){stopVictoryMusic();$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";return}
- setTimeout(()=>speakLanhThay(),3000);
  if((n+1)%10===0){
   stopQuestionSpeech();
   const m=(n+1)/10,ranks=["Cư sĩ","Xuất gia","Sa-di","Đại đức","Thượng trí thức","Pháp vương tử"],rank=ranks[m-1];
   $("milestoneTitle").textContent=`🎉 CHÚC MỪNG! BẠN ĐÃ CHINH PHỤC CỘT MỐC ${m}`;
   $("rankBadge").textContent=`🏆 DANH HIỆU: ${rank.toUpperCase()} 🏆`;
   $("milestoneText").textContent=`Bạn đã trả lời đúng ${n+1} câu liên tiếp và đạt danh hiệu ${rank}. Thành tựu đáng trân trọng!`;
-  createMapleRain();$("milestone").classList.remove("hidden");startVictoryMusic();return;
+  createMapleRain();$("milestone").classList.remove("hidden");startVictoryMusic();speakMilestoneAnnouncement();return;
  }
+ setTimeout(()=>speakLanhThay(),3000);
  setTimeout(()=>{if(n===59){finishJourney();return}n++;render()},5000);
 }
 function createMapleRain(){
