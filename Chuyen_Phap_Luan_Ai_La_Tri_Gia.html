@@ -657,12 +657,11 @@ function help(kind){
  let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]);let box=$("helpbox");box.classList.remove("hidden");
  if(kind==="h"&&!used.h){
   const current=DATA[questionOrder[n]];
-  const level=current[1]==="Uyên bác"?"Phân tích":current[1];
+  const level=current[1];
   const alreadyInRun=new Set(questionOrder);
   const candidates=[];
   DATA.forEach((candidate,index)=>{
-   const candidateLevel=candidate[1]==="Uyên bác"?"Phân tích":candidate[1];
-   if(!alreadyInRun.has(index)&&candidateLevel===level)candidates.push(index);
+   if(!alreadyInRun.has(index)&&candidate[1]===level)candidates.push(index);
   });
   if(!candidates.length){
    box.textContent="Hiện chưa tìm được câu hỏi thay thế cùng mức độ. Đạo hữu hãy tiếp tục câu này nhé.";
