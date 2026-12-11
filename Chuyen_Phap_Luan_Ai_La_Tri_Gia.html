@@ -166,7 +166,7 @@ document.addEventListener("touchend",e=>{
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></head><body><main><section class="board">
 <header><h1>CHUYỂN PHÁP LUÂN</h1><h2>AI LÀ TRÍ GIẢ</h2><h2 class="gold">( SỞ VẤN PHÁP DUYÊN )</h2></header>
-<div class="music-row"><button class="help" id="musicToggle" type="button" aria-pressed="false">♪ BẬT NHẠC THIỀN</button><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
+<div class="music-row"><button class="help" id="musicToggle" type="button" aria-pressed="false">♪ BẬT NHẠC NỀN</button><button class="help" id="musicMode" type="button">♫ ĐỔI NHẠC: THIỀN NHẸ</button><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
 <div class="line"></div>
 <div class="top"><div><b id="progress">SẴN SÀNG</b><div class="sub" id="source">5 BỘ KINH NIKĀYA</div></div><div class="timer ornament"><span id="clock">60</span><small>GIÂY</small></div></div>
 <div class="bar"><i id="bar"></i></div>
@@ -585,56 +585,75 @@ function startVictoryMusic(){
 function stopVictoryMusic(){
  victoryActive=false;victoryTimers.forEach(clearTimeout);victoryTimers=[];
 }
-// Nhạc nền thiền nguyên bản, tạo trực tiếp trong trình duyệt (không cần tải tệp âm thanh).
-let musicContext=null,musicNodes=[],musicTimer=null,musicOn=false,musicStep=0;
+// Ba kiểu nhạc nền nguyên bản, tạo trực tiếp trong trình duyệt.
+const MUSIC_STYLES=[
+  {name:"THIỀN NHẸ",wave:"sine",chord:[146.83,220,293.66],notes:[440,392,329.63,293.66,329.63,392,440,587.33,440,392,329.63,293.66],interval:2600},
+  {name:"CHUÔNG NGÂN",wave:"sine",chord:[110,164.81,220],notes:[523.25,659.25,783.99,659.25,587.33,659.25,523.25,392],interval:3200},
+  {name:"SÁO AN NHIÊN",wave:"triangle",chord:[130.81,196,261.63],notes:[392,440,523.25,587.33,523.25,440,392,329.63],interval:1900}
+];
+let musicStyleIndex=0,musicContext=null,musicNodes=[],musicTimer=null,musicOn=false,musicStep=0;
+function updateMusicControls(){
+  $("musicMode").textContent="♫ ĐỔI NHẠC: "+MUSIC_STYLES[musicStyleIndex].name;
+  $("musicToggle").textContent=musicOn?"♫ TẮT NHẠC NỀN":"♪ BẬT NHẠC NỀN";
+  $("musicToggle").setAttribute("aria-pressed",musicOn?"true":"false");
+  $("musicStatus").textContent=musicOn?"Đang phát: "+MUSIC_STYLES[musicStyleIndex].name.toLowerCase():"Nhạc nền đang tắt · Có thể bật khi muốn";
+}
 function startMeditationMusic(){
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
   if(!AudioCtx)return;
   if(!musicContext)musicContext=new AudioCtx();
   if(musicContext.state==="suspended")musicContext.resume();
   if(musicOn)return;
-  musicOn=true;
-  const ctx=musicContext,master=ctx.createGain();
+  musicOn=true;musicStep=0;
+  const style=MUSIC_STYLES[musicStyleIndex],ctx=musicContext,master=ctx.createGain();
   master.gain.value=0.0001;master.connect(ctx.destination);
   master.gain.setTargetAtTime(0.12,ctx.currentTime,1.8);
   musicNodes.push(master);
-  // Âm nền ngân nhẹ, hòa âm ngũ cung.
-  [146.83,220.00,293.66].forEach((freq,i)=>{
+  style.chord.forEach((freq,i)=>{
     const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
-    osc.type="sine";osc.frequency.value=freq;filter.type="lowpass";filter.frequency.value=650;
+    osc.type=style.wave;osc.frequency.value=freq;filter.type="lowpass";filter.frequency.value=style.name==="SÁO AN NHIÊN"?1100:650;
     gain.gain.value=[0.12,0.075,0.045][i];
     osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start();
     musicNodes.push(osc,gain,filter);
   });
-  const notes=[440,392,329.63,293.66,329.63,392,440,587.33,440,392,329.63,293.66];
   const playNote=()=>{
     if(!musicOn||!musicContext)return;
-    const now=ctx.currentTime,f=notes[musicStep%notes.length];musicStep++;
+    const now=ctx.currentTime,f=style.notes[musicStep%style.notes.length];musicStep++;
     const osc=ctx.createOscillator(),gain=ctx.createGain();
-    osc.type="sine";osc.frequency.setValueAtTime(f,now);
+    osc.type=style.name==="SÁO AN NHIÊN"?"triangle":"sine";osc.frequency.setValueAtTime(f,now);
     gain.gain.setValueAtTime(0.0001,now);
-    gain.gain.exponentialRampToValueAtTime(0.045,now+0.7);
-    gain.gain.exponentialRampToValueAtTime(0.0001,now+3.8);
-    osc.connect(gain);gain.connect(master);osc.start(now);osc.stop(now+4);
+    if(style.name==="CHUÔNG NGÂN"){
+      gain.gain.exponentialRampToValueAtTime(0.055,now+0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001,now+2.6);
+      osc.connect(gain);gain.connect(master);osc.start(now);osc.stop(now+2.8);
+    }else{
+      gain.gain.exponentialRampToValueAtTime(style.name==="SÁO AN NHIÊN"?0.035:0.045,now+0.7);
+      gain.gain.exponentialRampToValueAtTime(0.0001,now+(style.name==="SÁO AN NHIÊN"?2.4:3.8));
+      osc.connect(gain);gain.connect(master);osc.start(now);osc.stop(now+(style.name==="SÁO AN NHIÊN"?2.6:4));
+    }
   };
-  playNote();musicTimer=setInterval(playNote,2600);
-  $("musicToggle").textContent="♫ TẮT NHẠC NỀN";
-  $("musicToggle").setAttribute("aria-pressed","true");
-  $("musicStatus").textContent="Đang phát nhạc thiền nhẹ nhàng";
+  playNote();musicTimer=setInterval(playNote,style.interval);updateMusicControls();
 }
 function stopMeditationMusic(){
   if(!musicOn)return;
   musicOn=false;if(musicTimer)clearInterval(musicTimer);musicTimer=null;
+  const oldNodes=musicNodes;musicNodes=[];
   if(musicContext){
-    const ctx=musicContext,master=musicNodes.find(x=>x&&x.gain&&x.gain.value!==undefined);
-    if(master){master.gain.setTargetAtTime(0.0001,ctx.currentTime,0.35);}
-    setTimeout(()=>{musicNodes.forEach(node=>{try{if(node.stop)node.stop();}catch(e){}try{if(node.disconnect)node.disconnect();}catch(e){}});musicNodes=[];},1800);
+    const ctx=musicContext,master=oldNodes.find(x=>x&&x.gain&&x.gain.value!==undefined);
+    if(master)master.gain.setTargetAtTime(0.0001,ctx.currentTime,0.35);
+    setTimeout(()=>{oldNodes.forEach(node=>{try{if(node.stop)node.stop();}catch(e){}try{if(node.disconnect)node.disconnect();}catch(e){}});},1800);
   }
-  $("musicToggle").textContent="♪ BẬT NHẠC THIỀN";
-  $("musicToggle").setAttribute("aria-pressed","false");
-  $("musicStatus").textContent="Nhạc nền đang tắt";
+  updateMusicControls();
 }
 $("musicToggle").onclick=()=>musicOn?stopMeditationMusic():startMeditationMusic();
+$("musicMode").onclick=()=>{
+  const wasPlaying=musicOn;
+  if(wasPlaying)stopMeditationMusic();
+  musicStyleIndex=(musicStyleIndex+1)%MUSIC_STYLES.length;
+  updateMusicControls();
+  if(wasPlaying)startMeditationMusic();
+};
+updateMusicControls();
 
 $("start").onclick=async()=>{try{await QUESTION_BANK_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();n=0;score=0;used={f:false,a:false,m:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
 $("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");
