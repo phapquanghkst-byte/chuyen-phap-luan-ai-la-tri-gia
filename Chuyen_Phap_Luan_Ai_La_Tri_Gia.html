@@ -260,9 +260,9 @@ function refreshCustomQuestionList(){
     if(groups.has(q[1]))groups.get(q[1]).push(entry);else other.push(entry);
   });
   const matches=order.reduce((sum,level)=>sum+groups.get(level).length,0)+other.length;
-  $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length} câu · Đang hiển thị ${matches} kết quả, sắp xếp theo 5 cấp độ từ Nhận biết đến Uyên bác.`;
+  $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length} câu · Đang hiển thị ${matches} kết quả trong 5 thư mục theo cấp độ.`;
   const list=$("customQuestionList");list.innerHTML="";
-  function renderQuestion({q,i}){
+  function renderQuestion({q,i},container){
     const item=document.createElement("div");item.className="custom-question-item";
     const title=document.createElement("b");title.textContent=`Câu hỏi ${i+1} · [${q[0]} · ${q[1]}] ${q[2]}`;
     const actions=document.createElement("div");actions.className="custom-question-actions";
@@ -273,20 +273,38 @@ function refreshCustomQuestionList(){
       del.onclick=()=>{if(!confirm("Bạn có chắc muốn xóa câu hỏi bổ sung này?"))return;const ci=i-1100;customQuestions.splice(ci,1);DATA.splice(i,1);saveCustomQuestions();refreshCustomQuestionList();if(editingQuestionIndex===i)clearQuestionForm();};
       actions.append(del);
     }
-    item.append(title,actions);list.appendChild(item);
+    item.append(title,actions);container.appendChild(item);
   }
-  order.forEach(level=>{
-    const entries=groups.get(level);if(!entries.length)return;
-    const heading=document.createElement("h3");
-    heading.className="question-level-heading";
-    heading.textContent=`${level} · ${entries.length} câu`;
-    heading.style.cssText="margin:16px 0 8px;padding:9px 12px;border-left:4px solid #b68a36;background:#f7f0df;color:#624719;border-radius:6px;font-size:14px";
-    list.appendChild(heading);
-    entries.forEach(renderQuestion);
+  order.forEach((level,index)=>{
+    const entries=groups.get(level);
+    const folder=document.createElement("section");
+    folder.className="question-level-folder";
+    folder.style.cssText="margin:10px 0;border:1px solid #dfd1b3;border-radius:10px;overflow:hidden;background:#fffdf8";
+    const toggle=document.createElement("button");
+    toggle.type="button";toggle.className="question-level-folder-toggle";
+    toggle.style.cssText="display:flex;align-items:center;gap:9px;width:100%;padding:12px;text-align:left;border:0;border-radius:0;background:#f7f0df;color:#624719;font-weight:700;font-size:14px;cursor:pointer";
+    toggle.setAttribute("aria-expanded","false");
+    const icon=document.createElement("span");icon.textContent="📁";icon.style.fontSize="18px";
+    const label=document.createElement("span");label.textContent=level;
+    const count=document.createElement("span");count.textContent=`${entries.length} câu hỏi`;count.style.cssText="margin-left:auto;font-weight:500;font-size:12px;color:#76664a";
+    const arrow=document.createElement("span");arrow.textContent="▸";
+    toggle.append(icon,label,count,arrow);
+    const contents=document.createElement("div");contents.className="question-level-folder-content";contents.hidden=true;
+    contents.style.cssText="padding:6px 10px 10px";
+    toggle.onclick=()=>{
+      const opening=contents.hidden;contents.hidden=!opening;
+      toggle.setAttribute("aria-expanded",String(opening));
+      icon.textContent=opening?"📂":"📁";arrow.textContent=opening?"▾":"▸";
+    };
+    entries.forEach(entry=>renderQuestion(entry,contents));
+    if(!entries.length){
+      const empty=document.createElement("p");empty.textContent="Chưa có câu hỏi ở cấp độ này.";empty.style.cssText="padding:8px 4px;color:#827966;font-size:13px";contents.appendChild(empty);
+    }
+    folder.append(toggle,contents);list.appendChild(folder);
   });
   if(other.length){
     const heading=document.createElement("h3");heading.textContent="Chưa phân loại";heading.className="question-level-heading";list.appendChild(heading);
-    other.forEach(renderQuestion);
+    other.forEach(entry=>renderQuestion(entry,list));
   }
 }
 function clearQuestionForm(){
