@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chuyển Pháp Luân – Ai là Trí Giả</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#061b39;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -93,10 +93,29 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
  border-color:#3e5c30;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);
 }
 
+
+/* iPhone full-screen layout: edge-to-edge with safe-area support */
+@media (max-width: 767px){
+ html,body{width:100%;min-height:100%;overflow-x:hidden}
+ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+ main{
+  width:100%;max-width:none;min-height:100vh;min-height:100dvh;
+  margin:0;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ }
+ .board{
+  width:100%;max-width:none;
+  min-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  border-radius:0;
+  padding:13px;
+ }
+}
+
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#cdb77f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chuyển Pháp Luân">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></head><body><main><section class="board">
