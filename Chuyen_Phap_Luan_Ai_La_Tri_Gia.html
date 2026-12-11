@@ -186,6 +186,14 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 .wrong-meme .meme-small{margin-top:4px;font-size:11px;font-weight:700;opacity:.8}
 @keyframes memePop{0%{transform:scale(.82);opacity:0}75%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.wrong-meme{animation:none}}
+/* Hoa sen trang trí nhẹ nhàng cho giao diện */
+.board{position:relative;isolation:isolate;overflow:hidden}
+.board::before,.board::after{content:"🪷";position:absolute;z-index:-1;pointer-events:none;color:#f2d17a;font-size:76px;opacity:.09;line-height:1}
+.board::before{top:185px;right:-9px;transform:rotate(18deg)}
+.board::after{bottom:105px;left:-13px;transform:rotate(-18deg)}
+.lotus-divider{display:flex;align-items:center;justify-content:center;gap:12px;height:25px;margin:-1px 0 7px;color:#f2d17a;opacity:.82}
+.lotus-divider span{font-size:17px;filter:drop-shadow(0 1px 3px #f2d17a55)}
+.lotus-divider i{display:block;width:54px;height:1px;background:linear-gradient(90deg,transparent,#f2d17a,transparent)}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#cdb77f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -208,6 +216,7 @@ document.addEventListener("touchend",e=>{
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></head><body><main><section class="board">
 <header><h1>CHUYỂN PHÁP LUÂN</h1><h2>AI LÀ TRÍ GIẢ</h2><h2 class="gold">( SỞ VẤN PHÁP DUYÊN )</h2></header>
+<div class="lotus-divider" aria-hidden="true"><span>🪷</span><i></i><span>🪷</span></div>
 <div class="music-row"><button class="help" id="musicMode" type="button">♫ BẬT NHẠC: THIỀN NHẸ</button><button class="help" id="chooseMusicFile" type="button">＋ NHẠC CỦA TÔI</button><input id="musicFileInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" hidden><audio id="customMusicPlayer" controls preload="metadata" class="hidden" style="width:100%;margin-top:6px"></audio><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
 <div class="line"></div>
 <div class="top"><div><b id="progress">SẴN SÀNG</b><div class="sub" id="source">5 BỘ KINH NIKĀYA</div></div><div class="timer ornament"><span id="clock">60</span><small>GIÂY</small></div></div>
