@@ -166,7 +166,7 @@ document.addEventListener("touchend",e=>{
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></head><body><main><section class="board">
 <header><h1>CHUYỂN PHÁP LUÂN</h1><h2>AI LÀ TRÍ GIẢ</h2><h2 class="gold">( SỞ VẤN PHÁP DUYÊN )</h2></header>
-<div class="music-row"><button class="help" id="musicToggle" type="button" aria-pressed="false">♪ BẬT NHẠC NỀN</button><button class="help" id="musicMode" type="button">♫ ĐỔI NHẠC: THIỀN NHẸ</button><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
+<div class="music-row"><button class="help" id="musicToggle" type="button" aria-pressed="false">♪ BẬT NHẠC NỀN</button><button class="help" id="musicMode" type="button">♫ ĐỔI NHẠC: THIỀN NHẸ</button><button class="help" id="chooseMusicFile" type="button">＋ NHẠC CỦA TÔI</button><input id="musicFileInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" hidden><audio id="customMusicPlayer" controls preload="metadata" class="hidden" style="width:100%;margin-top:6px"></audio><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
 <div class="line"></div>
 <div class="top"><div><b id="progress">SẴN SÀNG</b><div class="sub" id="source">5 BỘ KINH NIKĀYA</div></div><div class="timer ornament"><span id="clock">60</span><small>GIÂY</small></div></div>
 <div class="bar"><i id="bar"></i></div>
@@ -654,6 +654,23 @@ $("musicMode").onclick=()=>{
   if(wasPlaying)startMeditationMusic();
 };
 updateMusicControls();
+let customMusicUrl=null;
+$("chooseMusicFile").onclick=()=>$("musicFileInput").click();
+$("musicFileInput").onchange=()=>{
+  const file=$("musicFileInput").files&&$("musicFileInput").files[0];
+  if(!file)return;
+  if(!file.type.startsWith("audio/")){$("musicStatus").textContent="Vui lòng chọn tệp âm thanh MP3.";return;}
+  if(customMusicUrl)URL.revokeObjectURL(customMusicUrl);
+  customMusicUrl=URL.createObjectURL(file);
+  const player=$("customMusicPlayer");
+  player.pause();player.src=customMusicUrl;player.classList.remove("hidden");
+  stopMeditationMusic();
+  $("musicStatus").textContent="Đã chọn: "+file.name+" · Nhấn phát trên thanh âm thanh bên dưới.";
+  $("musicMode").textContent="♫ NHẠC CỦA TÔI";
+  player.onplay=()=>{$("musicStatus").textContent="Đang phát: "+file.name;};
+  player.onpause=()=>{if(!player.ended)$("musicStatus").textContent="Đã tạm dừng: "+file.name;};
+  player.onended=()=>{$("musicStatus").textContent="Đã phát xong: "+file.name;};
+};
 
 $("start").onclick=async()=>{try{await QUESTION_BANK_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();n=0;score=0;used={f:false,a:false,m:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
 $("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");
