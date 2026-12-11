@@ -244,7 +244,25 @@ let customQuestions=[],questionOverrides={};
 try{customQuestions=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");if(!Array.isArray(customQuestions))customQuestions=[];}catch(e){customQuestions=[];}
 try{questionOverrides=JSON.parse(localStorage.getItem(OVERRIDE_KEY)||"{}");if(!questionOverrides||typeof questionOverrides!=="object")questionOverrides={};}catch(e){questionOverrides={};}
 Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<600)DATA[index]=questionOverrides[k];});
-const QUESTION_BANK_READY=EXTRA_DATA_READY.then(()=>{Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<DATA.length)DATA[index]=questionOverrides[k];});DATA.push(...customQuestions);return DATA.length;});
+const MIGRATION_KEY="chuyenPhapLuan_move70RecognizeToUyBac_v1";
+const QUESTION_BANK_READY=EXTRA_DATA_READY.then(()=>{
+  Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<DATA.length)DATA[index]=questionOverrides[k];});
+  DATA.push(...customQuestions);
+  if(localStorage.getItem(MIGRATION_KEY)!=="done"){
+    const targets=[];
+    DATA.forEach((q,index)=>{if(q[1]==="Nhận biết"&&targets.length<70)targets.push(index);});
+    if(targets.length===70){
+      targets.forEach(index=>{
+        const updated=DATA[index].slice();updated[1]="Uyên bác";DATA[index]=updated;
+        if(index>=1100)customQuestions[index-1100]=updated;
+        else questionOverrides[index]=updated;
+      });
+      saveQuestionOverrides();saveCustomQuestions();
+      localStorage.setItem(MIGRATION_KEY,"done");
+    }
+  }
+  return DATA.length;
+});
 function saveCustomQuestions(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customQuestions));}
 function saveQuestionOverrides(){localStorage.setItem(OVERRIDE_KEY,JSON.stringify(questionOverrides));}
 let editingQuestionIndex=null;
