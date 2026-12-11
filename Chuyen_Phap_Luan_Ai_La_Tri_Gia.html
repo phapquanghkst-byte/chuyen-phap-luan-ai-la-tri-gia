@@ -503,7 +503,7 @@ function answer(choice){
  $("result").classList.remove("hidden");
  $("result").innerHTML=ok?`<b style="color:#78e2a0">🎉 CHÍNH XÁC!</b><p>${escapeHTML(q[8])}</p>`:`<b style="color:#ff9999">${choice===null?"⏰ HẾT GIỜ!":"RẤT TIẾC, CHƯA CHÍNH XÁC!"}</b><p>Đáp án đúng: ${q[7]}. ${escapeHTML(q[3+correct])}</p><p>${escapeHTML(q[8])}</p>`;
  if(!ok){stopVictoryMusic();$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";return}
- setTimeout(()=>speakLanhThay(),5000);
+ setTimeout(()=>speakLanhThay(),3000);
  if((n+1)%10===0){
   stopQuestionSpeech();
   const m=(n+1)/10,ranks=["Cư sĩ","Xuất gia","Sa-di","Đại đức","Thượng trí thức","Pháp vương tử"],rank=ranks[m-1];
@@ -512,7 +512,7 @@ function answer(choice){
   $("milestoneText").textContent=`Bạn đã trả lời đúng ${n+1} câu liên tiếp và đạt danh hiệu ${rank}. Thành tựu đáng trân trọng!`;
   createMapleRain();$("milestone").classList.remove("hidden");startVictoryMusic();return;
  }
- setTimeout(()=>{if(n===59){finishJourney();return}n++;render()},7000);
+ setTimeout(()=>{if(n===59){finishJourney();return}n++;render()},5000);
 }
 function createMapleRain(){
  const rain=$("mapleRain");rain.innerHTML="";
