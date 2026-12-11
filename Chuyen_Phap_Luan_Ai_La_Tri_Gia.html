@@ -250,27 +250,44 @@ function saveQuestionOverrides(){localStorage.setItem(OVERRIDE_KEY,JSON.stringif
 let editingQuestionIndex=null;
 function refreshCustomQuestionList(){
   const query=($("questionSearch").value||"").trim().toLocaleLowerCase("vi");
-  const matches=[];
+  const order=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác"];
+  const groups=new Map(order.map(level=>[level,[]]));
+  const other=[];
   DATA.forEach((q,i)=>{
     const hay=[q[0],q[1],q[2],q[3],q[4],q[5],q[6]].join(" ").toLocaleLowerCase("vi");
-    if(!query||hay.includes(query))matches.push({q,i});
+    if(query&&!hay.includes(query))return;
+    const entry={q,i};
+    if(groups.has(q[1]))groups.get(q[1]).push(entry);else other.push(entry);
   });
-  $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length} câu · Đang hiển thị toàn bộ ${matches.length} kết quả. Có thể sửa cả câu gốc và câu tự thêm.`;
+  const matches=order.reduce((sum,level)=>sum+groups.get(level).length,0)+other.length;
+  $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length} câu · Đang hiển thị ${matches} kết quả, sắp xếp theo 5 cấp độ từ Nhận biết đến Uyên bác.`;
   const list=$("customQuestionList");list.innerHTML="";
-  matches.forEach(({q,i})=>{
+  function renderQuestion({q,i}){
     const item=document.createElement("div");item.className="custom-question-item";
     const title=document.createElement("b");title.textContent=`Câu hỏi ${i+1} · [${q[0]} · ${q[1]}] ${q[2]}`;
     const actions=document.createElement("div");actions.className="custom-question-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Sửa";edit.className="edit-question";
-    edit.onclick=()=>editQuestionAt(i);
-    actions.append(edit);
+    edit.onclick=()=>editQuestionAt(i);actions.append(edit);
     if(i>=1100){
       const del=document.createElement("button");del.type="button";del.textContent="Xóa";del.className="delete-question";
       del.onclick=()=>{if(!confirm("Bạn có chắc muốn xóa câu hỏi bổ sung này?"))return;const ci=i-1100;customQuestions.splice(ci,1);DATA.splice(i,1);saveCustomQuestions();refreshCustomQuestionList();if(editingQuestionIndex===i)clearQuestionForm();};
       actions.append(del);
     }
     item.append(title,actions);list.appendChild(item);
+  }
+  order.forEach(level=>{
+    const entries=groups.get(level);if(!entries.length)return;
+    const heading=document.createElement("h3");
+    heading.className="question-level-heading";
+    heading.textContent=`${level} · ${entries.length} câu`;
+    heading.style.cssText="margin:16px 0 8px;padding:9px 12px;border-left:4px solid #b68a36;background:#f7f0df;color:#624719;border-radius:6px;font-size:14px";
+    list.appendChild(heading);
+    entries.forEach(renderQuestion);
   });
+  if(other.length){
+    const heading=document.createElement("h3");heading.textContent="Chưa phân loại";heading.className="question-level-heading";list.appendChild(heading);
+    other.forEach(renderQuestion);
+  }
 }
 function clearQuestionForm(){
   ["newCategory","newQuestion","newA","newB","newC","newD","newExplanation","newSource"].forEach(id=>$(id).value="");
