@@ -1,0 +1,25 @@
+{
+  "name": "Chuyển Pháp Luân – Ai Là Trí Giả",
+  "short_name": "Chuyển Pháp Luân",
+  "description": "Trò chơi ôn lại pháp duyên qua sáu cột mốc.",
+  "start_url": "./Chuyen_Phap_Luan_Ai_La_Tri_Gia.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3e6c4",
+  "theme_color": "#cdb77f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
