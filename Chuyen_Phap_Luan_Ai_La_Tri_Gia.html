@@ -165,8 +165,8 @@ const OVERRIDE_KEY="chuyenPhapLuan_questionOverrides_v1";
 let customQuestions=[],questionOverrides={};
 try{customQuestions=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");if(!Array.isArray(customQuestions))customQuestions=[];}catch(e){customQuestions=[];}
 try{questionOverrides=JSON.parse(localStorage.getItem(OVERRIDE_KEY)||"{}");if(!questionOverrides||typeof questionOverrides!=="object")questionOverrides={};}catch(e){questionOverrides={};}
-Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<DATA.length)DATA[index]=questionOverrides[k];});
-DATA.push(...customQuestions);
+Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<600)DATA[index]=questionOverrides[k];});
+const QUESTION_BANK_READY=EXTRA_DATA_READY.then(()=>{Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<DATA.length)DATA[index]=questionOverrides[k];});DATA.push(...customQuestions);return DATA.length;});
 function saveCustomQuestions(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customQuestions));}
 function saveQuestionOverrides(){localStorage.setItem(OVERRIDE_KEY,JSON.stringify(questionOverrides));}
 let editingQuestionIndex=null;
@@ -181,14 +181,14 @@ function refreshCustomQuestionList(){
   const list=$("customQuestionList");list.innerHTML="";
   matches.forEach(({q,i})=>{
     const item=document.createElement("div");item.className="custom-question-item";
-    const title=document.createElement("b");title.textContent=`${i<600?"Câu gốc "+(i+1):"Câu thêm "+(i-599)} · [${q[0]} · ${q[1]}] ${q[2]}`;
+    const title=document.createElement("b");title.textContent=`${i<600?"Câu gốc "+(i+1):i<1100?"Câu bổ sung "+(i-599):"Câu tự thêm "+(i-1099)} · [${q[0]} · ${q[1]}] ${q[2]}`;
     const actions=document.createElement("div");actions.className="custom-question-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Sửa";edit.className="edit-question";
     edit.onclick=()=>editQuestionAt(i);
     actions.append(edit);
-    if(i>=600){
+    if(i>=1100){
       const del=document.createElement("button");del.type="button";del.textContent="Xóa";del.className="delete-question";
-      del.onclick=()=>{if(!confirm("Bạn có chắc muốn xóa câu hỏi bổ sung này?"))return;const ci=i-600;customQuestions.splice(ci,1);DATA.splice(i,1);saveCustomQuestions();refreshCustomQuestionList();if(editingQuestionIndex===i)clearQuestionForm();};
+      del.onclick=()=>{if(!confirm("Bạn có chắc muốn xóa câu hỏi bổ sung này?"))return;const ci=i-1100;customQuestions.splice(ci,1);DATA.splice(i,1);saveCustomQuestions();refreshCustomQuestionList();if(editingQuestionIndex===i)clearQuestionForm();};
       actions.append(del);
     }
     item.append(title,actions);list.appendChild(item);
@@ -219,8 +219,8 @@ $("saveQuestion").onclick=()=>{
   const q=[$("newCategory").value.trim(),$("newDifficulty").value,$("newQuestion").value.trim(),$("newA").value.trim(),$("newB").value.trim(),$("newC").value.trim(),$("newD").value.trim(),$("newCorrect").value,$("newExplanation").value.trim(),$("newSource").value.trim(),editingQuestionIndex!==null?DATA[editingQuestionIndex][10]:"Câu hỏi do người quản lý bổ sung"];
   if(editingQuestionIndex!==null){
     const index=editingQuestionIndex;DATA[index]=q;
-    if(index<600){questionOverrides[index]=q;saveQuestionOverrides();}
-    else{customQuestions[index-600]=q;saveCustomQuestions();}
+    if(index<1100){questionOverrides[index]=q;saveQuestionOverrides();}
+    else{customQuestions[index-1100]=q;saveCustomQuestions();}
     clearQuestionForm();refreshCustomQuestionList();
     alert("Đã cập nhật câu hỏi thành công trên thiết bị này.");
   }else{
@@ -234,7 +234,7 @@ $("exportQuestions").onclick=()=>{
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sao-luu-ngan-hang-chuyen-phap-luan.json";a.click();URL.revokeObjectURL(url);
 };
-refreshCustomQuestionList();
+QUESTION_BANK_READY.then(()=>refreshCustomQuestionList()).catch(err=>console.error("Không nạp được ngân hàng câu hỏi:",err));
 function shuffleQuestions(){
   // Mỗi cột mốc gồm 10 câu, độ khó tăng dần theo 4 mức có trong ngân hàng.
   // Tổng thể 60 câu cân bằng: 15 Nhận biết, 15 Thông hiểu, 15 Vận dụng, 15 Phân tích/Nâng cao.
@@ -364,7 +364,7 @@ function stopMeditationMusic(){
 }
 $("musicToggle").onclick=()=>musicOn?stopMeditationMusic():startMeditationMusic();
 
-$("start").onclick=async()=>{try{await EXTRA_DATA_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();n=0;score=0;used={f:false,a:false,m:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
+$("start").onclick=async()=>{try{await QUESTION_BANK_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();n=0;score=0;used={f:false,a:false,m:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
 $("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");
 $("restart").onclick=()=>{stop();n=0;score=0;seconds=60;used={f:false,a:false,m:false};$("finish").classList.add("hidden");$("milestone").classList.add("hidden");$("welcome").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="SẴN SÀNG";clock();drawMiles()};
 drawMiles();clock();
