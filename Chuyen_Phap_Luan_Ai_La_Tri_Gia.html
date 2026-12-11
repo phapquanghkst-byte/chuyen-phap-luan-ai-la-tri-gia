@@ -374,7 +374,7 @@ function render(){
  q.slice(3,7).forEach((v,i)=>{let b=document.createElement("button");b.className="ans";b.innerHTML=`<b class="gold">${"ABCD"[i]}.</b> ${escapeHTML(v)}`;b.onclick=()=>{if(locked)return;selected=i;document.querySelectorAll(".ans").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");answer(i)};$("answers").appendChild(b)});
  $("helpbox").classList.add("hidden");$("result").classList.add("hidden");
  $("fifty").disabled=used.f;$("aud").disabled=used.a;$("monk").disabled=used.m;
- drawMiles();runClock();setTimeout(readCurrentQuestion,180);
+ drawMiles();runClock();readCurrentQuestion();
 }
 
 // Đọc tự động câu hỏi và bốn phương án bằng giọng đọc tiếng Việt của thiết bị.
