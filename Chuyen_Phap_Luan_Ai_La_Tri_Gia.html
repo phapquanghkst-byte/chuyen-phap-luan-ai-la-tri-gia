@@ -400,6 +400,18 @@ function readCurrentQuestion(){
  utterance.onend=()=>{questionSpeechPaused=false;$("pauseSpeech").textContent="⏸ TẠM DỪNG"};
  window.speechSynthesis.speak(utterance);
 }
+
+function speakChosenAnswer(choice){
+ if(!("speechSynthesis" in window)||choice===null||choice<0||choice>3)return;
+ const utterance=new SpeechSynthesisUtterance("Đáp án của đạo hữu là "+["A","B","C","D"][choice]+".");
+ utterance.lang="vi-VN";utterance.rate=1.18;utterance.pitch=0.92;
+ const voices=window.speechSynthesis.getVoices();
+ const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
+ const maleVietnameseVoice=vietnameseVoices.find(v=>/(^|[\\s_-])male([\\s_-]|$)|(^|[\\s_-])nam([\\s_-]|$)|masculine/i.test(v.name));
+ const vietnameseVoice=maleVietnameseVoice||vietnameseVoices[0];
+ if(vietnameseVoice)utterance.voice=vietnameseVoice;
+ window.speechSynthesis.speak(utterance);
+}
 $("readAgain").onclick=()=>{if(!locked&&timer)readCurrentQuestion()};
 $("pauseSpeech").onclick=()=>{
  if(!("speechSynthesis" in window))return;
@@ -411,7 +423,7 @@ $("pauseSpeech").onclick=()=>{
 };
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function answer(choice){
- if(locked)return;locked=true;stop();stopQuestionSpeech();let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]),ok=choice===correct;
+ if(locked)return;locked=true;stop();stopQuestionSpeech();if(choice!==null)speakChosenAnswer(choice);let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]),ok=choice===correct;
  if(ok)score++;
  document.querySelectorAll(".ans").forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("good");else if(i===choice)b.classList.add("bad")});
  $("result").classList.remove("hidden");
