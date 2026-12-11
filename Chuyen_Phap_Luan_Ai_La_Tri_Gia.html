@@ -296,6 +296,16 @@ function refreshCustomQuestionList(){
       toggle.setAttribute("aria-expanded",String(opening));
       icon.textContent=opening?"📂":"📁";arrow.textContent=opening?"▾":"▸";
     };
+    const addButton=document.createElement("button");
+    addButton.type="button";addButton.textContent="＋ BỔ SUNG CÂU HỎI VÀO THƯ MỤC NÀY";
+    addButton.className="help";addButton.style.cssText="width:100%;margin:4px 0 10px;padding:10px;border:1px dashed #b68a36;background:#fffaf0;color:#76551d;font-weight:700;border-radius:8px";
+    addButton.onclick=()=>{
+      clearQuestionForm();
+      $("newDifficulty").value=level;
+      $("newCategory").scrollIntoView({behavior:"smooth",block:"center"});
+      $("newCategory").focus({preventScroll:true});
+    };
+    contents.appendChild(addButton);
     entries.forEach(entry=>renderQuestion(entry,contents));
     if(!entries.length){
       const empty=document.createElement("p");empty.textContent="Chưa có câu hỏi ở cấp độ này.";empty.style.cssText="padding:8px 4px;color:#827966;font-size:13px";contents.appendChild(empty);
