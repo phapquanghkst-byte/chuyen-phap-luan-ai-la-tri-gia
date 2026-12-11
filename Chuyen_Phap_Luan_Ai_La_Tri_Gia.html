@@ -261,6 +261,20 @@ const QUESTION_BANK_READY=EXTRA_DATA_READY.then(()=>{
       localStorage.setItem(MIGRATION_KEY,"done");
     }
   }
+  const MIGRATION_WISDOM_KEY="chuyenPhapLuan_move70UnderstandingToTriGia_v1";
+  if(localStorage.getItem(MIGRATION_WISDOM_KEY)!=="done"){
+    const targets=[];
+    DATA.forEach((q,index)=>{if(q[1]==="Thông hiểu"&&targets.length<70)targets.push(index);});
+    if(targets.length===70){
+      targets.forEach(index=>{
+        const updated=DATA[index].slice();updated[1]="Trí giả";DATA[index]=updated;
+        if(index>=1100)customQuestions[index-1100]=updated;
+        else questionOverrides[index]=updated;
+      });
+      saveQuestionOverrides();saveCustomQuestions();
+      localStorage.setItem(MIGRATION_WISDOM_KEY,"done");
+    }
+  }
   return DATA.length;
 });
 function saveCustomQuestions(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customQuestions));}
