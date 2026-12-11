@@ -325,17 +325,13 @@ function refreshCustomQuestionList(){
   const matches=order.reduce((sum,level)=>sum+groups.get(level).length,0)+other.length;
   $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length} câu · Đang hiển thị ${matches} kết quả trong 6 thư mục theo cấp độ.`;
   const list=$("customQuestionList");list.innerHTML="";
-  const categoryQuestionNumbers=new Map();
-  DATA.forEach(q=>{
-    const category=q[0]||"Chưa phân loại";
-    categoryQuestionNumbers.set(category,(categoryQuestionNumbers.get(category)||0)+1);
-  });
-  const categoryQuestionIndex=new Map();
+  // Đánh số độc lập trong từng thư mục cấp độ (6 mục câu hỏi).
+  const questionLevelIndex=new Map();
   const questionNumberByIndex=new Map();
   DATA.forEach((q,i)=>{
-    const category=q[0]||"Chưa phân loại";
-    const next=(categoryQuestionIndex.get(category)||0)+1;
-    categoryQuestionIndex.set(category,next);
+    const level=q[1]||"Chưa phân loại";
+    const next=(questionLevelIndex.get(level)||0)+1;
+    questionLevelIndex.set(level,next);
     questionNumberByIndex.set(i,next);
   });
   function renderQuestion({q,i},container){
