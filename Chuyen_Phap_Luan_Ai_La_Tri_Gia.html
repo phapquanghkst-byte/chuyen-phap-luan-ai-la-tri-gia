@@ -259,7 +259,7 @@ function refreshCustomQuestionList(){
   const list=$("customQuestionList");list.innerHTML="";
   matches.forEach(({q,i})=>{
     const item=document.createElement("div");item.className="custom-question-item";
-    const title=document.createElement("b");title.textContent=`${i<600?"Câu gốc "+(i+1):i<1100?"Câu bổ sung "+(i-599):"Câu tự thêm "+(i-1099)} · [${q[0]} · ${q[1]}] ${q[2]}`;
+    const title=document.createElement("b");title.textContent=`Câu hỏi ${i+1} · [${q[0]} · ${q[1]}] ${q[2]}`;
     const actions=document.createElement("div");actions.className="custom-question-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Sửa";edit.className="edit-question";
     edit.onclick=()=>editQuestionAt(i);
