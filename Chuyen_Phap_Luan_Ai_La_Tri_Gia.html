@@ -391,9 +391,11 @@ function readCurrentQuestion(){
  const q=DATA[questionOrder[n]];
  const textToRead="Câu hỏi. "+q[2]+". "+["A","B","C","D"].map((letter,i)=>"Đáp án "+letter+". "+q[3+i]).join(". ");
  const utterance=new SpeechSynthesisUtterance(textToRead);
- utterance.lang="vi-VN";utterance.rate=0.9;utterance.pitch=1;
+ utterance.lang="vi-VN";utterance.rate=1.18;utterance.pitch=0.92;
  const voices=window.speechSynthesis.getVoices();
- const vietnameseVoice=voices.find(v=>/^vi(-|_)?VN$/i.test(v.lang))||voices.find(v=>/^vi/i.test(v.lang));
+ const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
+ const maleVietnameseVoice=vietnameseVoices.find(v=>/(^|[\\s_-])male([\\s_-]|$)|(^|[\\s_-])nam([\\s_-]|$)|masculine/i.test(v.name));
+ const vietnameseVoice=maleVietnameseVoice||vietnameseVoices[0];
  if(vietnameseVoice)utterance.voice=vietnameseVoice;
  utterance.onend=()=>{questionSpeechPaused=false;$("pauseSpeech").textContent="⏸ TẠM DỪNG"};
  window.speechSynthesis.speak(utterance);
