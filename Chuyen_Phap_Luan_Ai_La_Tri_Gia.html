@@ -54,6 +54,7 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 .music-icon-button{width:81px!important;height:81px!important;min-height:81px!important;min-width:81px!important;padding:0!important;margin:5px auto 10px!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;font-size:39px!important;line-height:1!important;box-shadow:0 3px 9px #0006}
 /* Bảo đảm trạng thái ẩn thắng display:flex!important của nút nhạc */
 #musicMode.hidden,#meritBadge[hidden]{display:none!important}
+#musicMode[hidden],#meritBadge[hidden]{display:none!important}
 /* Ẩn theo trạng thái màn hình, không phụ thuộc thứ tự chạy JavaScript */
 .board:has(#play:not(.hidden)) #musicMode{display:none!important}
 .board:has(#finish:not(.hidden)) #meritBadge{display:none!important}
@@ -786,7 +787,7 @@ function createMapleRain(){
  }
 }
 function finishJourney(){
- stopVictoryMusic();$("play").classList.add("hidden");$("milestone").classList.add("hidden");$("finish").classList.remove("hidden");$("musicMode").classList.remove("hidden");$("meritBadge").hidden=true;
+ stopVictoryMusic();$("play").classList.add("hidden");$("milestone").classList.add("hidden");$("finish").classList.remove("hidden");$("musicMode").hidden=false;$("musicMode").classList.remove("hidden");$("meritBadge").hidden=true;
  $("finalText").textContent=`Hoan hỷ chúc mừng! Bạn đã hoàn thành 60 câu hỏi và đạt danh hiệu PHÁP VƯƠNG TỬ với ${score}/60 câu đúng.`;
 }
 
@@ -975,6 +976,7 @@ function updateMusicControls(){
   const states=["music-off","music-meditation","music-bell","music-flute"];
   const state=!musicOn?0:musicStyleIndex+1;
   button.className="music-icon-button "+states[state];
+  button.hidden=hideDuringPlay;
   if(hideDuringPlay)button.classList.add("hidden");
   button.innerHTML='<span aria-hidden="true">♫</span>';
   const labels=["Nhạc nền đang tắt","Đang phát nhạc thiền nhẹ","Đang phát chuông ngân","Đang phát sáo an nhiên"];
@@ -1078,9 +1080,9 @@ async function loadCustomMusic(){
  });
 }
 $("openRules").addEventListener("click",()=>{const panel=$("gameRules");const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);$("openRules").setAttribute("aria-expanded",String(opening));if(opening)panel.scrollIntoView({behavior:"smooth",block:"nearest"});});$("closeRules").addEventListener("click",()=>{$("gameRules").classList.add("hidden");$("openRules").setAttribute("aria-expanded","false");$("openRules").focus();});
-$("start").onclick=async()=>{ $("gameTitle").hidden=true;$("musicMode").classList.add("hidden");$("meritBadge").hidden=false;shownThisRun.clear();try{await QUESTION_BANK_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();if(questionOrder.length<60){const levels=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];const missing=levels.map(level=>{const count=DATA.filter(q=>q[1]===level).length;return count<10?level+": còn thiếu "+(10-count)+" câu (hiện có "+count+")":null;}).filter(Boolean);alert("Chưa đủ câu hỏi để bắt đầu đủ 60 câu theo đúng 6 cột mốc.\\n"+missing.join("\\n")+"\\n\\nVui lòng bổ sung đủ ít nhất 10 câu cho mỗi thư mục.");return;}if(!musicOn){musicStyleIndex=0;startMeditationMusic();}n=0;score=0;meritPoints=0;pendingMeritPoints=0;updateMeritPoints();meditationMode=false;used={f:false,a:false,m:false,h:false,i:false,b:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
+$("start").onclick=async()=>{ $("gameTitle").hidden=true;$("musicMode").classList.add("hidden");$("meritBadge").hidden=false;shownThisRun.clear();try{await QUESTION_BANK_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();if(questionOrder.length<60){const levels=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];const missing=levels.map(level=>{const count=DATA.filter(q=>q[1]===level).length;return count<10?level+": còn thiếu "+(10-count)+" câu (hiện có "+count+")":null;}).filter(Boolean);alert("Chưa đủ câu hỏi để bắt đầu đủ 60 câu theo đúng 6 cột mốc.\\n"+missing.join("\\n")+"\\n\\nVui lòng bổ sung đủ ít nhất 10 câu cho mỗi thư mục.");return;}if(!musicOn){musicStyleIndex=0;startMeditationMusic();}n=0;score=0;meritPoints=0;pendingMeritPoints=0;updateMeritPoints();meditationMode=false;used={f:false,a:false,m:false,h:false,i:false,b:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render();$("musicMode").hidden=true;$("musicMode").classList.add("hidden")};
 $("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");$("swapQuestion").onclick=()=>help("h");$("meditation").onclick=()=>help("i");$("lettingGo").onclick=()=>help("b");
-$("restart").onclick=()=>{$("gameTitle").hidden=false;$("musicMode").classList.remove("hidden");$("meritBadge").hidden=true;$("saveRecord").disabled=false;$("recordName").value="";$("recordFeedback").textContent="";stop();stopQuestionSpeech();stopVictoryMusic();$("milestone").classList.add("hidden");n=0;score=0;meritPoints=0;pendingMeritPoints=0;updateMeritPoints();seconds=40;meditationMode=false;used={f:false,a:false,m:false,h:false,i:false,b:false};$("finish").classList.add("hidden");$("milestone").classList.add("hidden");$("welcome").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="SẴN SÀNG";clock();drawMiles()};
+$("restart").onclick=()=>{$("gameTitle").hidden=false;$("musicMode").hidden=false;$("musicMode").classList.remove("hidden");$("meritBadge").hidden=true;$("saveRecord").disabled=false;$("recordName").value="";$("recordFeedback").textContent="";stop();stopQuestionSpeech();stopVictoryMusic();$("milestone").classList.add("hidden");n=0;score=0;meritPoints=0;pendingMeritPoints=0;updateMeritPoints();seconds=40;meditationMode=false;used={f:false,a:false,m:false,h:false,i:false,b:false};$("finish").classList.add("hidden");$("milestone").classList.add("hidden");$("welcome").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="SẴN SÀNG";clock();drawMiles()};
 if(hallOfFameUnlocked())$("openHallOfFame").classList.remove("hidden");
 drawMiles();clock();
 </script></body></html>
