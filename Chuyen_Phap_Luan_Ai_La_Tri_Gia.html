@@ -191,6 +191,16 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 /* Nút chơi lại nằm giữa khoảng trống phía trên ảnh meme */
 #restart.btn{display:block;width:fit-content;max-width:100%;margin:10px auto 26px;padding:14px 28px;border:2px solid #966f31;border-radius:18px;font-size:22px;line-height:1.25;font-weight:900;box-shadow:0 2px 0 #8a642c55}
 #finishMeme{display:block;margin-top:24px}
+
+/* Giao diện kết thúc: ẩn phần bảng mốc và chân trang để màn hình gọn hơn */
+#finish:not(.hidden) ~ .line,
+#finish:not(.hidden) ~ .meta,
+#finish:not(.hidden) ~ .milestones,
+#finish:not(.hidden) ~ .sub,
+#finish:not(.hidden) ~ .author-credit{display:none!important}
+#finish:not(.hidden) ~ .meta,
+#finish:not(.hidden) ~ .milestones{margin:0!important;padding:0!important}
+
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#cdb77f">
 <meta name="apple-mobile-web-app-capable" content="yes">
