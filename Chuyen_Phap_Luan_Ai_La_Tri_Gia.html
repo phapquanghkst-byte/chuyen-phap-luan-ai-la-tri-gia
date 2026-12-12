@@ -54,6 +54,9 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 .music-icon-button{width:81px!important;height:81px!important;min-height:81px!important;min-width:81px!important;padding:0!important;margin:5px auto 10px!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;font-size:39px!important;line-height:1!important;box-shadow:0 3px 9px #0006}
 /* Bảo đảm trạng thái ẩn thắng display:flex!important của nút nhạc */
 #musicMode.hidden,#meritBadge[hidden]{display:none!important}
+/* Ẩn theo trạng thái màn hình, không phụ thuộc thứ tự chạy JavaScript */
+.board:has(#play:not(.hidden)) #musicMode{display:none!important}
+.board:has(#finish:not(.hidden)) #meritBadge{display:none!important}
 .music-icon-button span{font-size:36px;line-height:1}
 .music-icon-button.music-off{background:#fff!important;color:#526176!important;border:1px solid #d7dce5!important}
 .music-icon-button.music-meditation{background:#287bd5!important;color:#fff!important;border:1px solid #8fc4ff!important}
