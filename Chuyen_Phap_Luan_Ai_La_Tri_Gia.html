@@ -14,6 +14,7 @@ header{text-align:center;color:#f2d17a}header h1{font-size:clamp(11.8404px,2.574
   50%{background:#563516;box-shadow:0 0 0 5px #9b713f88;border-color:#d5a65b;color:#fff}
 }
 .ans.good{position:relative;animation:correctAnswerPulse .8s ease-in-out 3 4s;border:2px solid #55e6a0}
+.ans.good.reveal-now{animation-delay:0s}
 @media(prefers-reduced-motion:reduce){.ans.good{animation:none;background:#17643e!important;color:#fff!important}}
 .ans:disabled{cursor:default;opacity:.95}.helps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.help,.btn{border:1px solid #c3a65f;background:#254b78;color:white;border-radius:10px;padding:11px 7px;font-weight:700;cursor:pointer}.help:disabled{opacity:.4}.btn{background:#e2bd60;color:#102747;border:0;width:100%;font-size:16px;padding:14px;margin-top:12px}.helpbox,.result{background:#062247;border-radius:10px;padding:12px;margin-top:12px;line-height:1.5}.hidden{display:none!important}.milestones{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5px}.mile{background:#174477;border-radius:4px;text-align:center;padding:4px 2px;font-size:6px}.mile.active{background:#d7b75e;color:#142b4a;font-weight:900}.sub{font-size:12px;color:#d5e5fa}.gold{color:#f2d17a}
 
@@ -686,13 +687,13 @@ function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function answer(choice){
  if(locked)return;locked=true;stop();stopQuestionSpeech();let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]),ok=choice===correct;if(ok&&choice!==null)speakChosenAnswer(choice);
  if(ok)score++;
- document.querySelectorAll(".ans").forEach((b,i)=>{b.disabled=true;if(i===choice)b.classList.add("sel");if(i===correct)b.classList.add("good")});
+ document.querySelectorAll(".ans").forEach((b,i)=>{b.disabled=true;if(i===choice)b.classList.add("sel");if(ok&&i===correct)b.classList.add("good")});
  $("result").classList.remove("hidden");
  const memeHtml = n < 10 ? '<div class="wrong-meme" role="img" aria-label="Ảnh chế vui khi trả lời sai"><div class="meme-heading">KHI TỰ TIN CHỌN ĐÁP ÁN...</div><svg viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M110 8C55 8 18 40 18 88c0 33 25 53 92 53s92-20 92-53C202 40 165 8 110 8Z" fill="#ffd166" stroke="#6b3b24" stroke-width="5"/><path d="M63 62q12-14 24 0M133 62q12-14 24 0" fill="none" stroke="#40251d" stroke-width="7" stroke-linecap="round"/><ellipse cx="78" cy="84" rx="7" ry="10" fill="#40251d"/><ellipse cx="142" cy="84" rx="7" ry="10" fill="#40251d"/><path d="M82 119q28-28 56 0" fill="none" stroke="#40251d" stroke-width="7" stroke-linecap="round"/><path d="M53 83q-15 10-7 25M167 83q15 10 7 25" fill="none" stroke="#45a5e8" stroke-width="8" stroke-linecap="round"/><path d="M37 29l-13-13m162 13 13-13" stroke="#e85d4a" stroke-width="5" stroke-linecap="round"/></svg><div class="meme-caption">ỦA? ĐÁP ÁN ĐÚNG Ở ĐÂU MÀ SAO MÌNH CHỌN LẠC QUẺ VẬY?! 💀</div><div class="meme-small">Bình tĩnh đạo hữu ơi, xem lại phần giải thích nhé 😂</div></div>' : ""; 
  $("result").innerHTML = ok
    ? '<b style="color:#78e2a0">🎉 CHÍNH XÁC!</b><p>' + escapeHTML(q[8]) + '</p>'
    : '<b style="color:#ff9999">' + (choice===null ? "⏰ HẾT GIỜ!" : "RẤT TIẾC, CHƯA CHÍNH XÁC!") + '</b><p>Đáp án đúng: ' + q[7] + '. ' + escapeHTML(q[3+correct]) + '</p><p>' + escapeHTML(q[8]) + '</p>' + memeHtml;
- if(!ok){stopVictoryMusic();const finishWrongAnswer=()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";};speakWrongAnswer(q,q[7],q[3+correct],finishWrongAnswer);return}
+ if(!ok){stopVictoryMusic();setTimeout(()=>{const correctButton=document.querySelectorAll(".ans")[correct];if(correctButton)correctButton.classList.add("good","reveal-now");},4000);const finishWrongAnswer=()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";};speakWrongAnswer(q,q[7],q[3+correct],finishWrongAnswer);return}
  if((n+1)%10===0){
   stopQuestionSpeech();
   setTimeout(()=>{
