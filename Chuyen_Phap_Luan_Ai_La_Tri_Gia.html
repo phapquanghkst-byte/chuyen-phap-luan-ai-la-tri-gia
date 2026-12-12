@@ -284,6 +284,14 @@ document.addEventListener("touchend",e=>{
   <label>Nguồn tham khảo (không bắt buộc)<input id="newSource" maxlength="500" placeholder="Tên kinh, bài kinh hoặc đường dẫn"></label>
   <div class="admin-actions"><button class="btn" id="saveQuestion" type="button">LƯU CÂU HỎI</button><button class="help hidden" id="cancelEditQuestion" type="button">HỦY SỬA</button><button class="help" id="closeQuestionAdmin" type="button">ĐÓNG</button></div>
   <div id="customQuestionCount" class="sub"></div>
+  <div class="bulk-question-import" style="margin:14px 0;padding:12px;border:1px solid #c9a96b;border-radius:10px;background:#fff4d8">
+    <h3 style="color:#76551d">📚 NHẬP CÂU HỎI HÀNG LOẠT</h3>
+    <p style="font-size:12px;line-height:1.5">Dán CSV/TSV hoặc JSON, hoặc chọn tệp .csv, .tsv, .json. Có thể nhập nhiều lần; câu hỏi trùng sẽ được bỏ qua, dữ liệu cũ không bị ghi đè.</p>
+    <label>Chọn tệp dữ liệu<input id="bulkQuestionFile" type="file" accept=".csv,.tsv,.json,application/json,text/csv,text/tab-separated-values"></label>
+    <label>Dán nội dung CSV / TSV / JSON<textarea id="bulkQuestionText" rows="7" placeholder="Chủ đề,Mức độ,Câu hỏi,A,B,C,D,Đáp án đúng,Giải thích,Nguồn&#10;Tứ diệu đế,Nhận biết,Đức Phật dạy có mấy Thánh đế?,2,3,4,5,C,Có bốn Thánh đế,"></textarea></label>
+    <div class="admin-actions"><button class="help" id="previewBulkQuestions" type="button">KIỂM TRA DỮ LIỆU</button><button class="btn" id="importBulkQuestions" type="button" disabled>NHẬP VÀO NGÂN HÀNG</button></div>
+    <p id="bulkQuestionStatus" class="sub" role="status" aria-live="polite">Mẫu gồm: Chủ đề · Mức độ · Câu hỏi · A · B · C · D · Đáp án đúng · Giải thích · Nguồn.</p>
+  </div>
   <label>Tìm câu hỏi cần chỉnh sửa<input id="questionSearch" type="search" placeholder="Tìm theo nội dung, chủ đề hoặc mức độ..."></label>
   <div id="customQuestionList" class="custom-question-list"></div>
   <p class="sub">Lưu ý: dữ liệu được lưu trong trình duyệt của thiết bị hiện tại. Hãy xuất bản sao lưu định kỳ nếu bạn đổi máy hoặc xóa dữ liệu trình duyệt.</p>
@@ -329,11 +337,46 @@ const OVERRIDE_KEY="chuyenPhapLuan_questionOverrides_v1";
 let customQuestions=[],questionOverrides={};
 try{customQuestions=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"[]");if(!Array.isArray(customQuestions))customQuestions=[];}catch(e){customQuestions=[];}
 try{questionOverrides=JSON.parse(localStorage.getItem(OVERRIDE_KEY)||"{}");if(!questionOverrides||typeof questionOverrides!=="object")questionOverrides={};}catch(e){questionOverrides={};}
+const QUESTION_DB_NAME="chuyenPhapLuan_questionBankDB_v1",QUESTION_DB_STORE="customQuestions";
+function openQuestionBankDB(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){reject(new Error("Trình duyệt không hỗ trợ IndexedDB"));return;}
+  const request=indexedDB.open(QUESTION_DB_NAME,1);
+  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(QUESTION_DB_STORE))request.result.createObjectStore(QUESTION_DB_STORE);};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("Không mở được kho câu hỏi"));
+ });
+}
+async function loadCustomQuestionsFromDB(){
+ const db=await openQuestionBankDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(QUESTION_DB_STORE,"readonly"),request=tx.objectStore(QUESTION_DB_STORE).get("all");
+  request.onsuccess=()=>{const value=request.result;db.close();resolve(Array.isArray(value)?value:null);};
+  request.onerror=()=>{const error=request.error;db.close();reject(error||new Error("Không đọc được kho câu hỏi"));};
+ });
+}
+async function saveCustomQuestions(){
+ const snapshot=customQuestions.slice();
+ try{localStorage.setItem(CUSTOM_KEY,JSON.stringify(snapshot));}catch(e){}
+ const db=await openQuestionBankDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(QUESTION_DB_STORE,"readwrite");
+  tx.objectStore(QUESTION_DB_STORE).put(snapshot,"all");
+  tx.oncomplete=()=>{db.close();resolve(snapshot.length);};
+  tx.onerror=()=>{const error=tx.error;db.close();reject(error||new Error("Không lưu được ngân hàng câu hỏi"));};
+  tx.onabort=()=>{const error=tx.error;db.close();reject(error||new Error("Lưu ngân hàng câu hỏi bị gián đoạn"));};
+ });
+}
 Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<600)DATA[index]=questionOverrides[k];});
 const MIGRATION_KEY="chuyenPhapLuan_move70RecognizeToUyBac_v1";
-const QUESTION_BANK_READY=EXTRA_DATA_READY.then(()=>{
-  Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<DATA.length)DATA[index]=questionOverrides[k];});
-  DATA.push(...customQuestions);
+const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
+ try{
+  const storedQuestions=await loadCustomQuestionsFromDB();
+  if(storedQuestions)customQuestions=storedQuestions;
+  else if(customQuestions.length)await saveCustomQuestions();
+ }catch(error){console.warn("Không thể mở kho IndexedDB; đang dùng dữ liệu dự phòng trên thiết bị.",error);}
+ Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<DATA.length)DATA[index]=questionOverrides[k];});
+ DATA.push(...customQuestions);
   if(localStorage.getItem(MIGRATION_KEY)!=="done"){
     const targets=[];
     DATA.forEach((q,index)=>{if(q[1]==="Nhận biết"&&targets.length<70)targets.push(index);});
@@ -495,6 +538,86 @@ $("saveQuestion").onclick=()=>{
   }
 };
 $("cancelEditQuestion").onclick=()=>clearQuestionForm();
+
+let pendingBulkQuestions=[];
+const QUESTION_LEVELS=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];
+function normalizeBulkHeader(value){
+ return String(value||"").trim().toLocaleLowerCase("vi").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"");
+}
+function parseDelimitedQuestions(source,delimiter){
+ const rows=[];let row=[],cell="",quoted=false;
+ for(let i=0;i<source.length;i++){
+  const ch=source[i];
+  if(ch==='"'&&quoted&&source[i+1]==='"'){cell+='"';i++;continue;}
+  if(ch==='"'){quoted=!quoted;continue;}
+  if(ch===delimiter&&!quoted){row.push(cell);cell="";continue;}
+  if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&source[i+1]==="\\n")i++;row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);row=[];cell="";continue;}
+  cell+=ch;
+ }
+ row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);
+ if(!rows.length)return [];
+ const aliases={category:["chude","theloai","category","topic"],difficulty:["mucdo","capdo","difficulty","level"],question:["cauhoi","noidungcauhoi","question"],a:["a","phuonga","dapana","optiona"],b:["b","phuongb","dapanb","optionb"],c:["c","phuongc","dapanc","optionc"],d:["d","phuongd","dapand","optiond"],correct:["dapandung","dapanchinhxac","dung","correct","answer"],explanation:["giaithich","explanation","reason"],source:["nguon","nguonthamkhao","source","reference"]};
+ const headers=rows[0].map(normalizeBulkHeader),ix={};
+ Object.entries(aliases).forEach(([key,names])=>{ix[key]=headers.findIndex(h=>names.map(normalizeBulkHeader).includes(h));});
+ const hasHeader=ix.category>=0&&ix.question>=0&&ix.a>=0,body=hasHeader?rows.slice(1):rows;
+ return body.map(r=>hasHeader?["category","difficulty","question","a","b","c","d","correct","explanation","source"].map(k=>ix[k]>=0?(r[ix[k]]||""):""):r);
+}
+function bulkObjectToQuestion(item){
+ if(Array.isArray(item))return item;
+ if(!item||typeof item!=="object")return null;
+ const pick=(...keys)=>{for(const key of keys)if(item[key]!==undefined&&item[key]!==null)return item[key];return "";};
+ return [pick("category","topic","chude","Chủ đề"),pick("difficulty","level","mucdo","Mức độ"),pick("question","text","cauhoi","Câu hỏi"),pick("A","a","optionA"),pick("B","b","optionB"),pick("C","c","optionC"),pick("D","d","optionD"),pick("correct","answer","dapandung","Đáp án đúng"),pick("explanation","reason","giaithich","Giải thích"),pick("source","reference","nguon")];
+}
+function parseBulkQuestionText(source){
+ const input=String(source||"").trim();if(!input)throw new Error("Chưa có nội dung để nhập.");
+ let rows;
+ if(input.startsWith("[")||input.startsWith("{")){
+  const parsed=JSON.parse(input),list=Array.isArray(parsed)?parsed:(parsed.customQuestions||parsed.questions||parsed.data);
+  if(!Array.isArray(list))throw new Error("JSON cần là mảng câu hỏi hoặc có trường customQuestions / questions / data.");
+  rows=list.map(bulkObjectToQuestion);
+ }else{
+  const firstLine=input.split(/\\r?\\n/,1)[0],delimiter=firstLine.includes("\\t")?"\\t":",";
+  rows=parseDelimitedQuestions(input,delimiter);
+ }
+ const valid=[],errors=[];
+ rows.forEach((raw,index)=>{
+  if(!Array.isArray(raw)){errors.push(index+1);return;}
+  const q=raw.map(v=>String(v??"").trim());
+  q[1]=QUESTION_LEVELS.find(x=>normalizeBulkHeader(x)===normalizeBulkHeader(q[1]))||q[1];
+  q[7]=q[7].toUpperCase().replace("ĐÁP ÁN ","").trim();
+  if(!q[0]||!q[2]||q.slice(3,7).some(v=>!v)||!q[8]||!QUESTION_LEVELS.includes(q[1])||!["A","B","C","D"].includes(q[7])){errors.push(index+1);return;}
+  q[9]=q[9]||"";q[10]=q[10]||"Câu hỏi nhập hàng loạt";valid.push(q.slice(0,11));
+ });
+ return {valid,errors};
+}
+function bulkQuestionKey(q){
+ return [q[0],q[2]].map(v=>String(v||"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"")).join("|");
+}
+$("bulkQuestionFile").addEventListener("change",async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ $("bulkQuestionText").value=await file.text();$("bulkQuestionStatus").textContent="Đã đọc tệp "+file.name+". Nhấn KIỂM TRA DỮ LIỆU để xem trước.";
+ $("importBulkQuestions").disabled=true;pendingBulkQuestions=[];
+});
+$("previewBulkQuestions").onclick=()=>{
+ try{
+  const parsed=parseBulkQuestionText($("bulkQuestionText").value),existing=new Set(DATA.map(bulkQuestionKey)),unique=[];let duplicates=0;
+  parsed.valid.forEach(q=>{const key=bulkQuestionKey(q);if(existing.has(key)){duplicates++;return;}existing.add(key);unique.push(q);});
+  pendingBulkQuestions=unique;
+  $("bulkQuestionStatus").textContent="Hợp lệ: "+unique.length+" câu mới · Trùng: "+duplicates+" câu sẽ bỏ qua · Lỗi: "+parsed.errors.length+" dòng không nhập."+(parsed.errors.length?" Dòng lỗi: "+parsed.errors.slice(0,20).join(", "):"");
+  $("importBulkQuestions").disabled=!unique.length;
+ }catch(error){pendingBulkQuestions=[];$("importBulkQuestions").disabled=true;$("bulkQuestionStatus").textContent="Không đọc được dữ liệu: "+error.message;}
+};
+$("importBulkQuestions").onclick=async()=>{
+ if(!pendingBulkQuestions.length)return;
+ const before=customQuestions.length,additions=pendingBulkQuestions.slice();
+ try{
+  customQuestions.push(...additions);await saveCustomQuestions();DATA.push(...additions);
+  pendingBulkQuestions=[];$("importBulkQuestions").disabled=true;$("bulkQuestionText").value="";$("bulkQuestionFile").value="";
+  refreshCustomQuestionList();$("bulkQuestionStatus").textContent="Đã nhập "+additions.length+" câu. Tổng ngân hàng hiện có "+DATA.length+" câu.";
+ }catch(error){
+  customQuestions.length=before;$("bulkQuestionStatus").textContent="Chưa lưu được dữ liệu; chưa thêm câu hỏi. Hãy thử lại hoặc kiểm tra dung lượng thiết bị. "+error.message;
+ }
+};
 $("exportQuestions").onclick=()=>{
   const backup={customQuestions,questionOverrides};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
