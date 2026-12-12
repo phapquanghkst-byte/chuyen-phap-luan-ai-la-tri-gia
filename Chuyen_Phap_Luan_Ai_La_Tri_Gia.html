@@ -642,20 +642,25 @@ function speakMonkHelp(helpText){
  window.speechSynthesis.speak(utterance);
 }
 function speakWrongAnswer(q,letter,answerText,onFinished){
- if(!("speechSynthesis" in window)){onFinished();return;}
- window.speechSynthesis.cancel();
- const questionAndChoices="Câu hỏi. "+q[2]+". "+["A","B","C","D"].map((key,i)=>"Đáp án "+key+". "+q[3+i]).join(". ");
- const utterance=new SpeechSynthesisUtterance("Đạo hữu chưa chọn chính xác. "+questionAndChoices+". Đáp án đúng là "+letter+". "+answerText+". Giải thích. "+q[8]);
- utterance.lang="vi-VN";utterance.rate=1.08;utterance.pitch=0.92;
- const voices=window.speechSynthesis.getVoices();
- const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
- const maleVietnameseVoice=vietnameseVoices.find(v=>/(^|[\\s_-])male([\\s_-]|$)|(^|[\\s_-])nam([\\s_-]|$)|masculine/i.test(v.name));
- const vietnameseVoice=maleVietnameseVoice||vietnameseVoices[0];
- if(vietnameseVoice)utterance.voice=vietnameseVoice;
- let finished=false;
- const finish=()=>{if(finished)return;finished=true;onFinished();};
- utterance.onend=finish;utterance.onerror=finish;
- window.speechSynthesis.speak(utterance);
+ if("speechSynthesis" in window)window.speechSynthesis.cancel();
+ // Chớp xanh 3 lần (0,8 giây/lần), sau đó giữ màu xanh ít nhất 10 giây.
+ const holdDuration=10000;
+ let holdFinished=false,speechFinished=!("speechSynthesis" in window),finished=false;
+ const finish=()=>{if(finished||!holdFinished||!speechFinished)return;finished=true;onFinished();};
+ setTimeout(()=>{
+  setTimeout(()=>{holdFinished=true;finish();},holdDuration);
+  if(!("speechSynthesis" in window)){finish();return;}
+  const utterance=new SpeechSynthesisUtterance("Câu hỏi. "+q[2]+". Đáp án đúng là "+letter+". "+answerText+".");
+  utterance.lang="vi-VN";utterance.rate=1.08;utterance.pitch=0.92;
+  const voices=window.speechSynthesis.getVoices();
+  const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
+  const maleVietnameseVoice=vietnameseVoices.find(v=>/(^|[\\s_-])male([\\s_-]|$)|(^|[\\s_-])nam([\\s_-]|$)|masculine/i.test(v.name));
+  const vietnameseVoice=maleVietnameseVoice||vietnameseVoices[0];
+  if(vietnameseVoice)utterance.voice=vietnameseVoice;
+  const speechDone=()=>{if(speechFinished)return;speechFinished=true;finish();};
+  utterance.onend=speechDone;utterance.onerror=speechDone;
+  window.speechSynthesis.speak(utterance);
+ },2400);
 }
 function speakChosenAnswer(choice){
  if(!("speechSynthesis" in window)||choice===null||choice<0||choice>3)return;
