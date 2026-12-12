@@ -295,7 +295,12 @@ document.addEventListener("touchend",e=>{
     <div class="admin-actions"><button class="help" id="previewBulkQuestions" type="button">KIỂM TRA DỮ LIỆU</button><button class="btn" id="importBulkQuestions" type="button" disabled>NHẬP VÀO NGÂN HÀNG</button></div>
     <p id="bulkQuestionStatus" class="sub" role="status" aria-live="polite">Mẫu gồm: Chủ đề · Mức độ · Câu hỏi · A · B · C · D · Đáp án đúng · Giải thích · Nguồn · Chủ đề Phật học · Bộ kinh · Người biên soạn.</p>
   </div>
-  <label>Tìm câu hỏi cần chỉnh sửa<input id="questionSearch" type="search" placeholder="Tìm theo nội dung, chủ đề hoặc mức độ..."></label>
+  <div class="question-metadata-filters" style="display:grid;grid-template-columns:1fr;gap:7px;margin:10px 0">
+    <label>Lọc theo chủ đề Phật học<select id="filterQuestionTopic"><option value="">Tất cả chủ đề</option></select></label>
+    <label>Lọc theo bộ kinh / tư liệu<select id="filterQuestionCollection"><option value="">Tất cả bộ kinh / tư liệu</option></select></label>
+    <label>Lọc theo người biên soạn<select id="filterQuestionCompiler"><option value="">Tất cả người biên soạn</option></select></label>
+  </div>
+  <label>Tìm câu hỏi cần chỉnh sửa<input id="questionSearch" type="search" placeholder="Tìm theo nội dung, chủ đề, bộ kinh hoặc người biên soạn..."></label>
   <div id="customQuestionList" class="custom-question-list"></div>
   <p class="sub">Lưu ý: dữ liệu được lưu trong trình duyệt của thiết bị hiện tại. Hãy xuất bản sao lưu định kỳ nếu bạn đổi máy hoặc xóa dữ liệu trình duyệt.</p>
   <button class="help" id="exportQuestions" type="button">↓ XUẤT BẢN SAO CÂU HỎI (.JSON)</button>
@@ -414,12 +419,23 @@ function saveQuestionOverrides(){localStorage.setItem(OVERRIDE_KEY,JSON.stringif
 let editingQuestionIndex=null;
 function refreshCustomQuestionList(){
   const query=($("questionSearch").value||"").trim().toLocaleLowerCase("vi");
+  const filterDefinitions=[["filterQuestionTopic",10,"Tất cả chủ đề"],["filterQuestionCollection",11,"Tất cả bộ kinh / tư liệu"],["filterQuestionCompiler",12,"Tất cả người biên soạn"]];
+  filterDefinitions.forEach(([id,index,placeholder])=>{
+    const select=$(id),selected=select.value,values=[...new Set(DATA.map(q=>String(q[index]||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"vi"));
+    select.innerHTML="";const all=document.createElement("option");all.value="";all.textContent=placeholder;select.appendChild(all);
+    values.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.appendChild(option);});
+    select.value=values.includes(selected)?selected:"";
+  });
+  const topicFilter=$("filterQuestionTopic").value,collectionFilter=$("filterQuestionCollection").value,compilerFilter=$("filterQuestionCompiler").value;
   const order=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];
   const groups=new Map(order.map(level=>[level,[]]));
   const other=[];
   DATA.forEach((q,i)=>{
     const hay=[q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[8],q[9],q[10],q[11],q[12]].join(" ").toLocaleLowerCase("vi");
     if(query&&!hay.includes(query))return;
+    if(topicFilter&&(q[10]||"")!==topicFilter)return;
+    if(collectionFilter&&(q[11]||"")!==collectionFilter)return;
+    if(compilerFilter&&(q[12]||"")!==compilerFilter)return;
     const entry={q,i};
     if(groups.has(q[1]))groups.get(q[1]).push(entry);else other.push(entry);
   });
@@ -527,6 +543,7 @@ $("adminPasswordInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("unl
 $("cancelAdminPassword").onclick=()=>{$("adminPasswordGate").classList.add("hidden");$("adminPasswordInput").value="";};
 $("closeQuestionAdmin").onclick=()=>$("questionAdmin").classList.add("hidden");
 $("questionSearch").oninput=refreshCustomQuestionList;
+["filterQuestionTopic","filterQuestionCollection","filterQuestionCompiler"].forEach(id=>$(id).onchange=refreshCustomQuestionList);
 $("saveQuestion").onclick=()=>{
   const ids=["newCategory","newQuestion","newA","newB","newC","newD","newExplanation"];
   if(ids.some(id=>!$(id).value.trim())){alert("Vui lòng điền chủ đề, câu hỏi, đủ 4 phương án và phần giải thích.");return;}
