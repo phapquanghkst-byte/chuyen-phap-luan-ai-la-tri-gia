@@ -281,16 +281,18 @@ document.addEventListener("touchend",e=>{
   <label>Phương án D<input id="newD" maxlength="300" placeholder="Đáp án D"></label>
   <label>Đáp án đúng<select id="newCorrect"><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
   <label>Giải thích đáp án<textarea id="newExplanation" rows="3" maxlength="1000" placeholder="Giải thích ngắn gọn..."></textarea></label>
+  <label>Bộ kinh / tư liệu<input id="newCollection" maxlength="180" placeholder="Ví dụ: Kinh Pháp Cú, Kinh Tăng Chi Bộ..."></label>
+  <label>Người biên soạn<input id="newCompiler" maxlength="100" placeholder="Tên hoặc pháp danh người biên soạn"></label>
   <label>Nguồn tham khảo (không bắt buộc)<input id="newSource" maxlength="500" placeholder="Tên kinh, bài kinh hoặc đường dẫn"></label>
   <div class="admin-actions"><button class="btn" id="saveQuestion" type="button">LƯU CÂU HỎI</button><button class="help hidden" id="cancelEditQuestion" type="button">HỦY SỬA</button><button class="help" id="closeQuestionAdmin" type="button">ĐÓNG</button></div>
   <div id="customQuestionCount" class="sub"></div>
   <div class="bulk-question-import" style="margin:14px 0;padding:12px;border:1px solid #c9a96b;border-radius:10px;background:#fff4d8">
     <h3 style="color:#76551d">📚 NHẬP CÂU HỎI HÀNG LOẠT</h3>
-    <p style="font-size:12px;line-height:1.5">Dán CSV/TSV hoặc JSON, hoặc chọn tệp .csv, .tsv, .json. Có thể nhập nhiều lần; câu hỏi trùng sẽ được bỏ qua, dữ liệu cũ không bị ghi đè.</p>
+    <p style="font-size:12px;line-height:1.5">Dán CSV/TSV hoặc JSON, hoặc chọn tệp .csv, .tsv, .json. Có thể nhập nhiều lần; câu hỏi trùng sẽ được bỏ qua, dữ liệu cũ không bị ghi đè. Có thêm hai trường tùy chọn: Bộ kinh / tư liệu và Người biên soạn.</p>
     <label>Chọn tệp dữ liệu<input id="bulkQuestionFile" type="file" accept=".csv,.tsv,.json,application/json,text/csv,text/tab-separated-values"></label>
-    <label>Dán nội dung CSV / TSV / JSON<textarea id="bulkQuestionText" rows="7" placeholder="Chủ đề,Mức độ,Câu hỏi,A,B,C,D,Đáp án đúng,Giải thích,Nguồn&#10;Tứ diệu đế,Nhận biết,Đức Phật dạy có mấy Thánh đế?,2,3,4,5,C,Có bốn Thánh đế,"></textarea></label>
+    <label>Dán nội dung CSV / TSV / JSON<textarea id="bulkQuestionText" rows="7" placeholder="Chủ đề,Mức độ,Câu hỏi,A,B,C,D,Đáp án đúng,Giải thích,Nguồn,Bộ kinh,Người biên soạn&#10;Giáo lý căn bản,Nhận biết,Đức Phật dạy có mấy Thánh đế?,2,3,4,5,C,Có bốn Thánh đế,,Kinh chuyển pháp luân,Sư Pháp Quang"></textarea></label>
     <div class="admin-actions"><button class="help" id="previewBulkQuestions" type="button">KIỂM TRA DỮ LIỆU</button><button class="btn" id="importBulkQuestions" type="button" disabled>NHẬP VÀO NGÂN HÀNG</button></div>
-    <p id="bulkQuestionStatus" class="sub" role="status" aria-live="polite">Mẫu gồm: Chủ đề · Mức độ · Câu hỏi · A · B · C · D · Đáp án đúng · Giải thích · Nguồn.</p>
+    <p id="bulkQuestionStatus" class="sub" role="status" aria-live="polite">Mẫu gồm: Chủ đề · Mức độ · Câu hỏi · A · B · C · D · Đáp án đúng · Giải thích · Nguồn · Bộ kinh · Người biên soạn.</p>
   </div>
   <label>Tìm câu hỏi cần chỉnh sửa<input id="questionSearch" type="search" placeholder="Tìm theo nội dung, chủ đề hoặc mức độ..."></label>
   <div id="customQuestionList" class="custom-question-list"></div>
@@ -415,7 +417,7 @@ function refreshCustomQuestionList(){
   const groups=new Map(order.map(level=>[level,[]]));
   const other=[];
   DATA.forEach((q,i)=>{
-    const hay=[q[0],q[1],q[2],q[3],q[4],q[5],q[6]].join(" ").toLocaleLowerCase("vi");
+    const hay=[q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[8],q[9],q[10],q[11],q[12]].join(" ").toLocaleLowerCase("vi");
     if(query&&!hay.includes(query))return;
     const entry={q,i};
     if(groups.has(q[1]))groups.get(q[1]).push(entry);else other.push(entry);
@@ -435,6 +437,8 @@ function refreshCustomQuestionList(){
   function renderQuestion({q,i},container){
     const item=document.createElement("div");item.className="custom-question-item";
     const title=document.createElement("b");title.textContent=`Câu hỏi ${questionNumberByIndex.get(i)||1} · [${q[0]} · ${q[1]}] ${q[2]}`;
+    const details=document.createElement("div");details.style.cssText="margin-top:5px;color:#756343;font-size:11px;line-height:1.5";
+    details.textContent=["Bộ kinh: "+(q[11]||"Chưa phân loại"),"Chủ đề: "+(q[10]||q[0]||"Chưa phân loại"),"Biên soạn: "+(q[12]||"Chưa ghi")].join(" · ");
     const actions=document.createElement("div");actions.className="custom-question-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Sửa";edit.className="edit-question";
     edit.onclick=()=>editQuestionAt(i);actions.append(edit);
@@ -443,7 +447,7 @@ function refreshCustomQuestionList(){
       del.onclick=()=>{if(!confirm("Bạn có chắc muốn xóa câu hỏi bổ sung này?"))return;const ci=i-1100;customQuestions.splice(ci,1);DATA.splice(i,1);saveCustomQuestions();refreshCustomQuestionList();if(editingQuestionIndex===i)clearQuestionForm();};
       actions.append(del);
     }
-    item.append(title,actions);container.appendChild(item);
+    item.append(title,details,actions);container.appendChild(item);
   }
   order.forEach((level,index)=>{
     const entries=groups.get(level);
@@ -488,7 +492,7 @@ function refreshCustomQuestionList(){
   }
 }
 function clearQuestionForm(){
-  ["newCategory","newQuestion","newA","newB","newC","newD","newExplanation","newSource"].forEach(id=>$(id).value="");
+  ["newCategory","newQuestion","newA","newB","newC","newD","newExplanation","newSource","newCollection","newCompiler"].forEach(id=>$(id).value="");
   $("newDifficulty").value="Nhận biết";$("newCorrect").value="A";
   editingQuestionIndex=null;$("saveQuestion").textContent="LƯU CÂU HỎI";
   if($("cancelEditQuestion"))$("cancelEditQuestion").classList.add("hidden");
@@ -497,7 +501,7 @@ function editQuestionAt(index){
   const q=DATA[index];if(!q)return;editingQuestionIndex=index;
   $("newCategory").value=q[0];$("newDifficulty").value=q[1];$("newQuestion").value=q[2];
   $("newA").value=q[3];$("newB").value=q[4];$("newC").value=q[5];$("newD").value=q[6];
-  $("newCorrect").value=q[7];$("newExplanation").value=q[8];$("newSource").value=q[9]||"";
+  $("newCorrect").value=q[7];$("newExplanation").value=q[8];$("newSource").value=q[9]||"";$("newCollection").value=q[11]||"";$("newCompiler").value=q[12]||"";
   $("saveQuestion").textContent="CẬP NHẬT CÂU HỎI";
   $("cancelEditQuestion").classList.remove("hidden");
   $("questionAdmin").scrollIntoView({behavior:"smooth",block:"start"});
@@ -525,7 +529,7 @@ $("questionSearch").oninput=refreshCustomQuestionList;
 $("saveQuestion").onclick=()=>{
   const ids=["newCategory","newQuestion","newA","newB","newC","newD","newExplanation"];
   if(ids.some(id=>!$(id).value.trim())){alert("Vui lòng điền chủ đề, câu hỏi, đủ 4 phương án và phần giải thích.");return;}
-  const q=[$("newCategory").value.trim(),$("newDifficulty").value,$("newQuestion").value.trim(),$("newA").value.trim(),$("newB").value.trim(),$("newC").value.trim(),$("newD").value.trim(),$("newCorrect").value,$("newExplanation").value.trim(),$("newSource").value.trim(),editingQuestionIndex!==null?DATA[editingQuestionIndex][10]:"Câu hỏi do người quản lý bổ sung"];
+  const q=[$("newCategory").value.trim(),$("newDifficulty").value,$("newQuestion").value.trim(),$("newA").value.trim(),$("newB").value.trim(),$("newC").value.trim(),$("newD").value.trim(),$("newCorrect").value,$("newExplanation").value.trim(),$("newSource").value.trim(),editingQuestionIndex!==null?DATA[editingQuestionIndex][10]:"Câu hỏi do người quản lý bổ sung",$("newCollection").value.trim(),$("newCompiler").value.trim()];
   if(editingQuestionIndex!==null){
     const index=editingQuestionIndex;DATA[index]=q;
     if(index<1100){questionOverrides[index]=q;saveQuestionOverrides();}
@@ -556,17 +560,17 @@ function parseDelimitedQuestions(source,delimiter){
  }
  row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);
  if(!rows.length)return [];
- const aliases={category:["chude","theloai","category","topic"],difficulty:["mucdo","capdo","difficulty","level"],question:["cauhoi","noidungcauhoi","question"],a:["a","phuonga","dapana","optiona"],b:["b","phuongb","dapanb","optionb"],c:["c","phuongc","dapanc","optionc"],d:["d","phuongd","dapand","optiond"],correct:["dapandung","dapanchinhxac","dung","correct","answer"],explanation:["giaithich","explanation","reason"],source:["nguon","nguonthamkhao","source","reference"]};
+ const aliases={category:["chude","theloai","category","topic"],difficulty:["mucdo","capdo","difficulty","level"],question:["cauhoi","noidungcauhoi","question"],a:["a","phuonga","dapana","optiona"],b:["b","phuongb","dapanb","optionb"],c:["c","phuongc","dapanc","optionc"],d:["d","phuongd","dapand","optiond"],correct:["dapandung","dapanchinhxac","dung","correct","answer"],explanation:["giaithich","explanation","reason"],source:["nguon","nguonthamkhao","source","reference"],collection:["boking","botu","tulieu","collection","sutra"],compiler:["nguoibiensoan","biensoan","compiler","author"]};
  const headers=rows[0].map(normalizeBulkHeader),ix={};
  Object.entries(aliases).forEach(([key,names])=>{ix[key]=headers.findIndex(h=>names.map(normalizeBulkHeader).includes(h));});
  const hasHeader=ix.category>=0&&ix.question>=0&&ix.a>=0,body=hasHeader?rows.slice(1):rows;
- return body.map(r=>hasHeader?["category","difficulty","question","a","b","c","d","correct","explanation","source"].map(k=>ix[k]>=0?(r[ix[k]]||""):""):r);
+ return body.map(r=>hasHeader?["category","difficulty","question","a","b","c","d","correct","explanation","source","collection","compiler"].map(k=>ix[k]>=0?(r[ix[k]]||""):""):r);
 }
 function bulkObjectToQuestion(item){
  if(Array.isArray(item))return item;
  if(!item||typeof item!=="object")return null;
  const pick=(...keys)=>{for(const key of keys)if(item[key]!==undefined&&item[key]!==null)return item[key];return "";};
- return [pick("category","topic","chude","Chủ đề"),pick("difficulty","level","mucdo","Mức độ"),pick("question","text","cauhoi","Câu hỏi"),pick("A","a","optionA"),pick("B","b","optionB"),pick("C","c","optionC"),pick("D","d","optionD"),pick("correct","answer","dapandung","Đáp án đúng"),pick("explanation","reason","giaithich","Giải thích"),pick("source","reference","nguon")];
+ return [pick("category","topic","chude","Chủ đề"),pick("difficulty","level","mucdo","Mức độ"),pick("question","text","cauhoi","Câu hỏi"),pick("A","a","optionA"),pick("B","b","optionB"),pick("C","c","optionC"),pick("D","d","optionD"),pick("correct","answer","dapandung","Đáp án đúng"),pick("explanation","reason","giaithich","Giải thích"),pick("source","reference","nguon"),pick("collection","sutra","book","boking","Bộ kinh"),pick("compiler","author","nguoibiensoan","Người biên soạn")];
 }
 function parseBulkQuestionText(source){
  const input=String(source||"").trim();if(!input)throw new Error("Chưa có nội dung để nhập.");
@@ -586,7 +590,7 @@ function parseBulkQuestionText(source){
   q[1]=QUESTION_LEVELS.find(x=>normalizeBulkHeader(x)===normalizeBulkHeader(q[1]))||q[1];
   q[7]=q[7].toUpperCase().replace("ĐÁP ÁN ","").trim();
   if(!q[0]||!q[2]||q.slice(3,7).some(v=>!v)||!q[8]||!QUESTION_LEVELS.includes(q[1])||!["A","B","C","D"].includes(q[7])){errors.push(index+1);return;}
-  q[9]=q[9]||"";q[10]=q[10]||"Câu hỏi nhập hàng loạt";valid.push(q.slice(0,11));
+  q[9]=q[9]||"";q[10]=q[10]||"Câu hỏi nhập hàng loạt";q[11]=q[11]||"";q[12]=q[12]||"";valid.push(q.slice(0,13));
  });
  return {valid,errors};
 }
