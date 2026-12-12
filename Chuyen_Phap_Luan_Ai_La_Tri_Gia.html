@@ -770,7 +770,7 @@ $("pauseSpeech").onclick=()=>{
 };
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function answer(choice){
- if(locked)return;locked=true;const remainingSeconds=Math.max(0,seconds);stop();stopQuestionSpeech();if(n+1>=20)unlockHallOfFame();let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]),ok=choice===correct;if(ok&&choice!==null)speakChosenAnswer(choice);
+ if(locked)return;locked=true;const remainingSeconds=Math.max(0,seconds);stop();stopQuestionSpeech();if(n+1>=50)unlockHallOfFame();let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]),ok=choice===correct;if(ok&&choice!==null)speakChosenAnswer(choice);
  if(ok){score++;pendingMeritPoints=remainingSeconds;}
  document.querySelectorAll(".ans").forEach((b,i)=>{b.disabled=true;if(i===choice)b.classList.add("sel")});
  if(ok)setTimeout(()=>{const correctButton=document.querySelectorAll(".ans")[correct];if(correctButton)correctButton.classList.add("good","reveal-now");},4000);
