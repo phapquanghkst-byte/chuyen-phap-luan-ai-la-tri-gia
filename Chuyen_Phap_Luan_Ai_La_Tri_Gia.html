@@ -1038,39 +1038,6 @@ async function loadCustomMusic(){
   request.onerror=()=>{const err=request.error;db.close();reject(err||new Error("Không đọc được tệp nhạc"));};
  });
 }
-function attachCustomMusic(blob,name){
- if(customMusicUrl)URL.revokeObjectURL(customMusicUrl);
- customMusicUrl=URL.createObjectURL(blob);customMusicName=name||"Nhạc của tôi";
- const player=$("customMusicPlayer");player.pause();player.src=customMusicUrl;player.classList.remove("hidden");
- $("musicMode").textContent="♫ NHẠC CỦA TÔI";
- player.onplay=()=>{$("musicStatus").textContent="Đang phát: "+customMusicName;};
- player.onpause=()=>{if(!player.ended)$("musicStatus").textContent="Đã tạm dừng: "+customMusicName;};
- player.onended=()=>{$("musicStatus").textContent="Đã phát xong: "+customMusicName;};
-}
-$("chooseMusicFile").onclick=()=>$("musicFileInput").click();
-$("musicFileInput").onchange=async()=>{
-  const file=$("musicFileInput").files&&$("musicFileInput").files[0];
-  if(!file)return;
-  if(!file.type.startsWith("audio/")){$("musicStatus").textContent="Vui lòng chọn tệp âm thanh MP3.";return;}
-  stopMeditationMusic();attachCustomMusic(file,file.name);
-  $("musicStatus").textContent="Đang lưu nhạc trên thiết bị: "+file.name;
-  try{
-   await saveCustomMusic(file);
-   $("musicStatus").textContent="Đã lưu nhạc trên thiết bị: "+file.name+" · Có thể dùng lại khi mở trò chơi.";
-  }catch(err){
-   $("musicStatus").textContent="Đã chọn nhạc nhưng thiết bị không cho phép lưu lâu dài. Hãy giữ tệp gốc để chọn lại khi cần.";
-  }
-};
-(async()=>{
- try{
-  const saved=await loadCustomMusic();
-  if(saved&&saved.blob){
-   attachCustomMusic(saved.blob,saved.name);
-   $("musicStatus").textContent="Đã khôi phục nhạc đã lưu: "+saved.name+" · Nhấn phát để nghe.";
-  }
- }catch(err){}
-})();
-
 $("openRules").addEventListener("click",()=>{const panel=$("gameRules");const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);$("openRules").setAttribute("aria-expanded",String(opening));if(opening)panel.scrollIntoView({behavior:"smooth",block:"nearest"});});$("closeRules").addEventListener("click",()=>{$("gameRules").classList.add("hidden");$("openRules").setAttribute("aria-expanded","false");$("openRules").focus();});
 $("start").onclick=async()=>{shownThisRun.clear();try{await QUESTION_BANK_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();if(questionOrder.length<60){const levels=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];const missing=levels.map(level=>{const count=DATA.filter(q=>q[1]===level).length;return count<10?level+": còn thiếu "+(10-count)+" câu (hiện có "+count+")":null;}).filter(Boolean);alert("Chưa đủ câu hỏi để bắt đầu đủ 60 câu theo đúng 6 cột mốc.\\n"+missing.join("\\n")+"\\n\\nVui lòng bổ sung đủ ít nhất 10 câu cho mỗi thư mục.");return;}if(!musicOn){musicStyleIndex=0;startMeditationMusic();}n=0;score=0;meritPoints=0;pendingMeritPoints=0;updateMeritPoints();meditationMode=false;used={f:false,a:false,m:false,h:false,i:false,b:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
 $("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");$("swapQuestion").onclick=()=>help("h");$("meditation").onclick=()=>help("i");$("lettingGo").onclick=()=>help("b");
