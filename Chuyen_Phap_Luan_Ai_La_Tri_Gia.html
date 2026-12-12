@@ -731,7 +731,7 @@ function answer(choice){
   return;
  }
  setTimeout(()=>speakLanhThay(),3000);
- setTimeout(()=>{if(n===59){finishJourney();return}n++;render()},7000);
+ setTimeout(()=>{if(n===59){finishJourney();return}n++;meditationMode=false;render()},7000);
 }
 function createMapleRain(){
  const rain=$("mapleRain");rain.innerHTML="";
