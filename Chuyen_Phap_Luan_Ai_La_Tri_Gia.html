@@ -547,7 +547,7 @@ function readCurrentQuestion(){
  if(!("speechSynthesis" in window))return;
  stopQuestionSpeech();
  const q=DATA[questionOrder[n]];
- const textToRead="Câu hỏi. "+q[2]+". "+["A","B","C","D"].map((letter,i)=>"Đáp án "+letter+". "+q[3+i]).join(". ");
+ const spokenLetters=["A","bê","xê","đê"];const textToRead="Câu hỏi. "+q[2]+". "+spokenLetters.map((letter,i)=>"Đáp án "+letter+". "+q[3+i]).join(". ");
  const utterance=new SpeechSynthesisUtterance(textToRead);
  utterance.lang="vi-VN";utterance.rate=1.18;utterance.pitch=0.92;
  const voices=window.speechSynthesis.getVoices();
@@ -651,7 +651,7 @@ function speakWrongAnswer(q,letter,answerText,onFinished){
  setTimeout(()=>{
   setTimeout(()=>{holdFinished=true;finish();},holdDuration);
   if(!("speechSynthesis" in window)){finish();return;}
-  const utterance=new SpeechSynthesisUtterance("Câu hỏi. "+q[2]+". Đáp án đúng là "+letter+". "+answerText+".");
+  const spokenLetter=({"A":"A","B":"bê","C":"xê","D":"đê"})[letter]||letter;const utterance=new SpeechSynthesisUtterance("Câu hỏi. "+q[2]+". Đáp án đúng là "+spokenLetter+". "+answerText+".");
   utterance.lang="vi-VN";utterance.rate=1.08;utterance.pitch=0.92;
   const voices=window.speechSynthesis.getVoices();
   const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
@@ -665,7 +665,7 @@ function speakWrongAnswer(q,letter,answerText,onFinished){
 }
 function speakChosenAnswer(choice){
  if(!("speechSynthesis" in window)||choice===null||choice<0||choice>3)return;
- const utterance=new SpeechSynthesisUtterance("Đáp án của đạo hữu là "+["A","B","C","D"][choice]+".");
+ const utterance=new SpeechSynthesisUtterance("Đáp án của đạo hữu là "+["A","bê","xê","đê"][choice]+".");
  utterance.lang="vi-VN";utterance.rate=1.18;utterance.pitch=0.92;
  const voices=window.speechSynthesis.getVoices();
  const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
