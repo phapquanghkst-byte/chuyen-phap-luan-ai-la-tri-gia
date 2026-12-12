@@ -807,8 +807,7 @@ function help(kind){
  if(kind==="b"&&!used.b){
   used.b=true;$("lettingGo").disabled=true;
   if(n<30){
-   box.textContent="🍃 Buông hạ quyết tâm kinh qua câu hỏi.";speakLettingGoHelp();
-   stop();stopQuestionSpeech();
+   pendingMeritPoints=Math.max(0,seconds);box.textContent="🍃 Buông hạ quyết tâm kinh qua câu hỏi.";stop();stopQuestionSpeech();speakLettingGoHelp();
    setTimeout(()=>{if(n===59){finishJourney();return}n++;meditationMode=false;render()},4000);
   }else{
    let wrong=[0,1,2,3].filter(i=>i!==correct);
@@ -857,9 +856,10 @@ function help(kind){
 }
 
 function speakLettingGoHelp(){
- if(!("speechSynthesis" in window))return;
+ if(!("speechSynthesis" in window)){meritPoints+=pendingMeritPoints;pendingMeritPoints=0;updateMeritPoints();return;}
  window.speechSynthesis.cancel();
  const utterance=new SpeechSynthesisUtterance("Buông hạ quyết tâm kinh qua câu hỏi.");
+ utterance.onend=()=>{meritPoints+=pendingMeritPoints;pendingMeritPoints=0;updateMeritPoints();};
  utterance.lang="vi-VN";utterance.rate=1.08;utterance.pitch=0.92;
  const voices=window.speechSynthesis.getVoices();
  const vietnameseVoice=voices.find(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
