@@ -268,7 +268,7 @@ document.addEventListener("touchend",e=>{
 <div class="speech-controls" aria-label="Điều khiển giọng đọc"><button class="help" id="readAgain" type="button">🔊 ĐỌC LẠI</button><button class="help" id="pauseSpeech" type="button">⏸ TẠM DỪNG</button></div>
 <div class="answers" id="answers"></div>
 <div class="line"></div><div class="meta" style="text-align:center;margin-bottom:8px"></div>
-<div class="help-area ornament"><div class="meta" style="text-align:center;margin-bottom:8px"></div><div class="helps"><button class="help" id="fifty">½ Nhị nguyên</button><button class="help" id="aud">👥 Thưa đại chúng</button><button class="help" id="monk">🙏 Thỉnh trụ trì</button><button class="help" id="swapQuestion">🔄 HOÁN PHÁP</button></div><div id="helpbox" class="helpbox hidden"></div></div><div id="result" class="result hidden"></div>
+<div class="help-area ornament"><div class="meta" style="text-align:center;margin-bottom:8px"></div><div class="helps"><button class="help" id="fifty">½ Nhị nguyên</button><button class="help" id="aud">👥 Thưa đại chúng</button><button class="help" id="monk">🙏 Thỉnh trụ trì</button><button class="help" id="swapQuestion">🔄 HOÁN PHÁP</button><button class="help" id="meditation">🧘 NHẬP ĐỊNH</button></div><div id="helpbox" class="helpbox hidden"></div></div><div id="result" class="result hidden"></div>
 </div>
 <div id="milestone" class="hidden" role="dialog" aria-modal="true" aria-labelledby="milestoneTitle">
 <div class="maple-rain" id="mapleRain" aria-hidden="true"></div>
@@ -508,7 +508,7 @@ function shuffleQuestions(){
     questionOrder.push(...stage);
   });
 }
-let n=0,seconds=40,timer=null,locked=false,selected=null,used={f:false,a:false,m:false,h:false},score=0;
+let n=0,seconds=40,timer=null,locked=false,selected=null,meditationMode=false,used={f:false,a:false,m:false,h:false,i:false},score=0;
 const prizes=[
  ["CƯ SĨ","10 câu","Nhận biết"],
  ["XUẤT GIA","10 câu","Thông hiểu"],
@@ -522,7 +522,7 @@ function drawMiles(){
 }
 function stop(){if(timer){clearInterval(timer);timer=null}}
 function clock(){ $("clock").textContent=seconds;$("bar").style.width=(seconds/40*100)+"%";$("clock").style.color=seconds<=10?"#a00000":"#4a2d08";}
-function runClock(){stop();seconds=40;clock();timer=setInterval(()=>{seconds--;clock();if(seconds<=0){stop();answer(null)}},1000)}
+function runClock(){stop();if(meditationMode){clock();return}seconds=40;clock();timer=setInterval(()=>{seconds--;clock();if(seconds<=0){stop();answer(null)}},1000)}
 const QUESTION_APPEARANCE_KEY="chuyenPhapLuan_questionAppearance_v1";
 let questionAppearanceCounts={};
 try{questionAppearanceCounts=JSON.parse(localStorage.getItem(QUESTION_APPEARANCE_KEY)||"{}")||{};}catch(e){questionAppearanceCounts={};}
@@ -550,7 +550,7 @@ function render(){
  $("question").textContent=q[2];$("answers").innerHTML="";
  q.slice(3,7).forEach((v,i)=>{let b=document.createElement("button");b.className="ans";b.innerHTML=`<b class="gold">${"ABCD"[i]}.</b> ${escapeHTML(v)}`;b.onclick=()=>{if(locked)return;selected=i;document.querySelectorAll(".ans").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");answer(i)};$("answers").appendChild(b)});
  $("helpbox").classList.add("hidden");$("result").classList.add("hidden");
- $("fifty").disabled=used.f;$("aud").disabled=used.a;$("monk").disabled=used.m;$("swapQuestion").disabled=used.h;
+ $("fifty").disabled=used.f;$("aud").disabled=used.a;$("monk").disabled=used.m;$("swapQuestion").disabled=used.h;$("meditation").disabled=used.i;
  drawMiles();runClock();readCurrentQuestion();
 }
 
@@ -800,9 +800,19 @@ $("stopMilestone").onclick=()=>{
 };
 
 function help(kind){
- if(!timer||locked)return;
+ if((!timer&&!meditationMode)||locked)return;
  let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]);let box=$("helpbox");box.classList.remove("hidden");
- if(kind==="h"&&!used.h){
+ if(kind==="i"&&!used.i){
+  used.i=true;$("meditation").disabled=true;
+  if(n<30){
+   meditationMode=true;stop();clock();
+   box.textContent="🧘 Nhập định: Thời gian đếm ngược đã dừng vĩnh viễn cho phần còn lại của lượt chơi. Thầy có thể thong thả suy xét và chọn đáp án.";
+  }else{
+   seconds+=120;clock();
+   box.textContent="🧘 Nhập định: Đã cộng thêm 2 phút vào thời gian còn lại của câu hỏi này.";
+  }
+ }
+ else if(kind==="h"&&!used.h){
   const current=DATA[questionOrder[n]];
   const level=current[1];
   const alreadyInRun=new Set(questionOrder);
@@ -1010,9 +1020,9 @@ $("musicFileInput").onchange=async()=>{
 })();
 
 $("openRules").addEventListener("click",()=>{const panel=$("gameRules");const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);$("openRules").setAttribute("aria-expanded",String(opening));if(opening)panel.scrollIntoView({behavior:"smooth",block:"nearest"});});$("closeRules").addEventListener("click",()=>{$("gameRules").classList.add("hidden");$("openRules").setAttribute("aria-expanded","false");$("openRules").focus();});
-$("start").onclick=async()=>{shownThisRun.clear();try{await QUESTION_BANK_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();if(questionOrder.length<60){const levels=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];const missing=levels.map(level=>{const count=DATA.filter(q=>q[1]===level).length;return count<10?level+": còn thiếu "+(10-count)+" câu (hiện có "+count+")":null;}).filter(Boolean);alert("Chưa đủ câu hỏi để bắt đầu đủ 60 câu theo đúng 6 cột mốc.\\n"+missing.join("\\n")+"\\n\\nVui lòng bổ sung đủ ít nhất 10 câu cho mỗi thư mục.");return;}if(!musicOn){musicStyleIndex=0;startMeditationMusic();}n=0;score=0;used={f:false,a:false,m:false,h:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
-$("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");$("swapQuestion").onclick=()=>help("h");
-$("restart").onclick=()=>{$("saveRecord").disabled=false;$("recordName").value="";$("recordFeedback").textContent="";stop();stopQuestionSpeech();stopVictoryMusic();$("milestone").classList.add("hidden");n=0;score=0;seconds=40;used={f:false,a:false,m:false,h:false};$("finish").classList.add("hidden");$("milestone").classList.add("hidden");$("welcome").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="SẴN SÀNG";clock();drawMiles()};
+$("start").onclick=async()=>{shownThisRun.clear();try{await QUESTION_BANK_READY;}catch(err){alert("Không thể nạp bộ câu hỏi bổ sung. Vui lòng mở lại ứng dụng bằng trình duyệt Safari mới.");return;}shuffleQuestions();if(questionOrder.length<60){const levels=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];const missing=levels.map(level=>{const count=DATA.filter(q=>q[1]===level).length;return count<10?level+": còn thiếu "+(10-count)+" câu (hiện có "+count+")":null;}).filter(Boolean);alert("Chưa đủ câu hỏi để bắt đầu đủ 60 câu theo đúng 6 cột mốc.\\n"+missing.join("\\n")+"\\n\\nVui lòng bổ sung đủ ít nhất 10 câu cho mỗi thư mục.");return;}if(!musicOn){musicStyleIndex=0;startMeditationMusic();}n=0;score=0;meditationMode=false;used={f:false,a:false,m:false,h:false,i:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render()};
+$("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");$("swapQuestion").onclick=()=>help("h");$("meditation").onclick=()=>help("i");
+$("restart").onclick=()=>{$("saveRecord").disabled=false;$("recordName").value="";$("recordFeedback").textContent="";stop();stopQuestionSpeech();stopVictoryMusic();$("milestone").classList.add("hidden");n=0;score=0;seconds=40;meditationMode=false;used={f:false,a:false,m:false,h:false,i:false};$("finish").classList.add("hidden");$("milestone").classList.add("hidden");$("welcome").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="SẴN SÀNG";clock();drawMiles()};
 if(hallOfFameUnlocked())$("openHallOfFame").classList.remove("hidden");
 drawMiles();clock();
 </script></body></html>
