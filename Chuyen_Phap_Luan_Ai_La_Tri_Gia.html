@@ -148,6 +148,15 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 /* Thu gọn bốn nút quyền trợ giúp để cân xứng trên màn hình nhỏ */
 .helps .help{font-size:10px;padding:7px 4px;min-height:34px;line-height:1.15;border-radius:8px;letter-spacing:.1px}
 @media(max-width:520px){.helps .help{font-size:9px;padding:6px 3px;min-height:32px}}
+/* Sáu bảng màu riêng cho sáu cột mốc */
+#milestone{background:var(--milestone-backdrop,rgba(4,18,35,.84))}
+#milestone .result{background:var(--milestone-card,linear-gradient(145deg,#fff4d5,#e8d09a));border-color:var(--milestone-border,#b99b58);color:var(--milestone-text,#46351d)}
+#milestoneTitle{color:var(--milestone-title,#8a5b18)!important}
+#milestone #rankBadge{background:var(--milestone-accent,linear-gradient(135deg,#174477,#082b59))!important;border-color:var(--milestone-border,#b99b58)!important}
+#milestoneText{color:var(--milestone-text,#46351d)}
+#milestone .continue-question{color:var(--milestone-title,#7b321b)}
+#continueMilestone{background:var(--milestone-button,#dabb77);color:var(--milestone-buttonText,#403019);border-color:var(--milestone-border,#966f31)}
+#stopMilestone{background:var(--milestone-secondary,#79502d);color:#fff4dc;border-color:var(--milestone-border,#966f31)}
 /* Màn chúc mừng cột mốc với lá phong rơi */
 #milestone{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,35,.84);overflow:hidden}
 #milestone .result{position:relative;z-index:2;width:min(100%,390px);margin:0;padding:24px 18px;text-align:center;background:linear-gradient(145deg,#fff4d5,#e8d09a);border:3px solid #b99b58;border-radius:18px;box-shadow:0 12px 40px #0009;color:#46351d}
@@ -789,6 +798,7 @@ function answer(choice){
   stopQuestionSpeech();
   setTimeout(()=>{
    const m=(n+1)/10,ranks=["Cư sĩ","Xuất gia","Sa-di","Đại đức","Thượng trí thức","Pháp vương tử"],rank=ranks[m-1];
+   applyMilestoneTheme(m);
    $("milestoneTitle").textContent=`🎉 CHÚC MỪNG! BẠN ĐÃ CHINH PHỤC CỘT MỐC ${m}`;
    $("rankBadge").textContent=`🏆 DANH HIỆU: ${rank.toUpperCase()} 🏆`;
    $("milestoneText").textContent=`Bạn đã trả lời đúng ${n+1} câu liên tiếp và đạt danh hiệu ${rank}. Thành tựu đáng trân trọng!`;
@@ -798,6 +808,19 @@ function answer(choice){
  }
  setTimeout(()=>speakLanhThay(),3000);
  setTimeout(()=>{if(n===59){finishJourney();return}n++;meditationMode=false;render()},7000);
+}
+const milestoneThemes=[
+ {backdrop:"rgba(4,28,20,.88)",card:"linear-gradient(145deg,#e5f7e9,#a9d9b5)",border:"#36845a",title:"#17633f",text:"#173d2b",accent:"linear-gradient(135deg,#17633f,#0b422d)",button:"linear-gradient(135deg,#36845a,#17633f)",buttonText:"#ffffff",secondary:"#245b43"},
+ {backdrop:"rgba(5,20,48,.88)",card:"linear-gradient(145deg,#e5efff,#a9c7ef)",border:"#477bb8",title:"#214f87",text:"#193553",accent:"linear-gradient(135deg,#214f87,#102e56)",button:"linear-gradient(135deg,#477bb8,#214f87)",buttonText:"#ffffff",secondary:"#294f7d"},
+ {backdrop:"rgba(32,13,48,.88)",card:"linear-gradient(145deg,#f3e8ff,#d0b4ed)",border:"#8553ad",title:"#63358a",text:"#3d2453",accent:"linear-gradient(135deg,#63358a,#3e205d)",button:"linear-gradient(135deg,#8553ad,#63358a)",buttonText:"#ffffff",secondary:"#593878"},
+ {backdrop:"rgba(48,12,18,.89)",card:"linear-gradient(145deg,#ffeded,#efb6bd)",border:"#b64b5c",title:"#8e2638",text:"#4d2028",accent:"linear-gradient(135deg,#8e2638,#5e1725)",button:"linear-gradient(135deg,#b64b5c,#8e2638)",buttonText:"#ffffff",secondary:"#792d3b"},
+ {backdrop:"rgba(5,35,40,.89)",card:"linear-gradient(145deg,#e1f7f2,#a5d9d0)",border:"#328c83",title:"#17645e",text:"#19423e",accent:"linear-gradient(135deg,#17645e,#0c4542)",button:"linear-gradient(135deg,#328c83,#17645e)",buttonText:"#ffffff",secondary:"#245f59"},
+ {backdrop:"rgba(42,29,5,.9)",card:"linear-gradient(145deg,#fff4d5,#e8d09a)",border:"#b99b58",title:"#8a5b18",text:"#46351d",accent:"linear-gradient(135deg,#174477,#082b59)",button:"linear-gradient(135deg,#dabb77,#a9823c)",buttonText:"#403019",secondary:"#79502d"}
+];
+function applyMilestoneTheme(index){
+ const theme=milestoneThemes[Math.max(0,Math.min(milestoneThemes.length-1,index-1))];
+ const root=$("milestone");
+ Object.entries(theme).forEach(([key,value])=>root.style.setProperty("--milestone-"+key,value));
 }
 function createMapleRain(){
  const rain=$("mapleRain");rain.innerHTML="";
