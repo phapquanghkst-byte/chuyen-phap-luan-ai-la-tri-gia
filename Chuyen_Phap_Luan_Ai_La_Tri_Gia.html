@@ -807,7 +807,7 @@ function help(kind){
   if(n<30){
    box.textContent="🍃 Buông hạ quyết tâm kinh qua câu hỏi.";speakLettingGoHelp();
    stop();stopQuestionSpeech();
-   setTimeout(()=>{if(n===59){finishJourney();return}n++;meditationMode=false;render()},1200);
+   setTimeout(()=>{if(n===59){finishJourney();return}n++;meditationMode=false;render()},4000);
   }else{
    let wrong=[0,1,2,3].filter(i=>i!==correct);
    let removed=wrong[Math.floor(Math.random()*wrong.length)];
