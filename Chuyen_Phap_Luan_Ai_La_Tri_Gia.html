@@ -958,11 +958,12 @@ const MUSIC_STYLES=[
 ];
 let musicStyleIndex=0,musicContext=null,musicNodes=[],musicTimer=null,musicOn=false,musicStep=0;
 function updateMusicControls(){
-  $("musicMode").textContent=!musicOn
-    ?"♫ BẬT NHẠC: THIỀN NHẸ"
+  const icon='<span class="music-icon" aria-hidden="true">♫</span>';
+  $("musicMode").innerHTML=!musicOn
+    ?icon+" BẬT NHẠC: THIỀN NHẸ"
     :musicStyleIndex===MUSIC_STYLES.length-1
-      ?"🔇 TẮT NHẠC NỀN"
-      :"♫ ĐỔI NHẠC: "+MUSIC_STYLES[musicStyleIndex+1].name;
+      ?icon+" TẮT NHẠC NỀN"
+      :icon+" "+MUSIC_STYLES[musicStyleIndex+1].name;
   $("musicStatus").textContent=musicOn
     ?"Đang phát: "+MUSIC_STYLES[musicStyleIndex].name.toLowerCase()
     :"Nhạc nền đang tắt · Nhấn nút để bật";
