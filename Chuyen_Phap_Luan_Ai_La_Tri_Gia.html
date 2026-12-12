@@ -976,12 +976,12 @@ function startMeditationMusic(){
   musicOn=true;musicStep=0;
   const style=MUSIC_STYLES[musicStyleIndex],ctx=musicContext,master=ctx.createGain();
   master.gain.value=0.0001;master.connect(ctx.destination);
-  master.gain.setTargetAtTime(0.12,ctx.currentTime,1.8);
+  master.gain.setTargetAtTime(0.24,ctx.currentTime,1.8);
   musicNodes.push(master);
   style.chord.forEach((freq,i)=>{
     const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();
     osc.type=style.wave;osc.frequency.value=freq;filter.type="lowpass";filter.frequency.value=style.name==="SÁO AN NHIÊN"?1100:650;
-    gain.gain.value=[0.12,0.075,0.045][i];
+    gain.gain.value=[0.16,0.10,0.06][i];
     osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start();
     musicNodes.push(osc,gain,filter);
   });
