@@ -555,7 +555,7 @@ function updateHelpMeritBadges(){
   }else if(badge)badge.remove();
  });
 }
-function updateMeritPoints(){ $("meritPoints").textContent=meritPoints; }
+function updateMeritPoints(){ $("meritPoints").textContent=meritPoints; if($("lettingGo"))updateHelpMeritBadges(); }
 $("meritBadge").onclick=()=>{
  if(locked||$("play").classList.contains("hidden")||(!timer&&!meditationMode))return;
  const wrong=[...$("answers").children].filter((b,i)=>i!=="ABCD".indexOf(DATA[questionOrder[n]][7])&&!b.disabled&&b.style.visibility!=="hidden");
