@@ -820,7 +820,7 @@ function help(kind){
   used.i=true;$("meditation").disabled=true;
   if(n<30){
    meditationMode=true;stop();clock();
-   box.textContent="🧘 Nhập định: Đồng hồ đã tạm dừng cho riêng câu hỏi này. Khi sang câu tiếp theo, đồng hồ sẽ chạy lại bình thường. Thầy cứ thong thả suy xét và chọn đáp án nhé.";
+   box.textContent="🧘 Đạo hữu đã nhập định, thời gian đóng băng.";speakMeditationHelp();
   }else{
    seconds+=120;clock();
    box.textContent="🧘 Nhập định: Đã cộng thêm 2 phút vào thời gian còn lại của câu hỏi này.";
@@ -850,6 +850,16 @@ function help(kind){
  else if(kind==="m"&&!used.m){used.m=true;$("monk").disabled=true;box.innerHTML="<b>🙏 Bần đạo gợi ý:</b><br>"+escapeHTML(q[8]);speakMonkHelp(q[8])}
 }
 
+function speakMeditationHelp(){
+ if(!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance("Đạo hữu đã nhập định, thời gian đóng băng.");
+ utterance.lang="vi-VN";utterance.rate=1.08;utterance.pitch=0.92;
+ const voices=window.speechSynthesis.getVoices();
+ const vietnameseVoice=voices.find(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
+ if(vietnameseVoice)utterance.voice=vietnameseVoice;
+ window.speechSynthesis.speak(utterance);
+}
 function speakHoanPhapHelp(){
  if(!("speechSynthesis" in window))return;
  window.speechSynthesis.cancel();
