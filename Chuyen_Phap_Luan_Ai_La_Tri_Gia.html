@@ -52,6 +52,8 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 .music-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
 .music-icon{font-size:.88em;line-height:1;vertical-align:0;display:inline-block}
 .music-icon-button{width:81px!important;height:81px!important;min-height:81px!important;min-width:81px!important;padding:0!important;margin:5px auto 10px!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;font-size:39px!important;line-height:1!important;box-shadow:0 3px 9px #0006}
+/* Bảo đảm trạng thái ẩn thắng display:flex!important của nút nhạc */
+#musicMode.hidden,#meritBadge[hidden]{display:none!important}
 .music-icon-button span{font-size:36px;line-height:1}
 .music-icon-button.music-off{background:#fff!important;color:#526176!important;border:1px solid #d7dce5!important}
 .music-icon-button.music-meditation{background:#287bd5!important;color:#fff!important;border:1px solid #8fc4ff!important}
@@ -966,9 +968,11 @@ const MUSIC_STYLES=[
 let musicStyleIndex=0,musicContext=null,musicNodes=[],musicTimer=null,musicOn=false,musicStep=0;
 function updateMusicControls(){
   const button=$("musicMode");
+  const hideDuringPlay=!$("play").classList.contains("hidden");
   const states=["music-off","music-meditation","music-bell","music-flute"];
   const state=!musicOn?0:musicStyleIndex+1;
   button.className="music-icon-button "+states[state];
+  if(hideDuringPlay)button.classList.add("hidden");
   button.innerHTML='<span aria-hidden="true">♫</span>';
   const labels=["Nhạc nền đang tắt","Đang phát nhạc thiền nhẹ","Đang phát chuông ngân","Đang phát sáo an nhiên"];
   button.setAttribute("aria-label",labels[state]+"; nhấn để đổi chế độ nhạc");
