@@ -11,9 +11,9 @@ header{text-align:center;color:#f2d17a}header h1{font-size:clamp(11.8404px,2.574
 .ans.sel{background:#563516!important;border:2px solid #d5a65b!important;color:#fff!important}
 @keyframes correctAnswerPulse{
   0%,100%{background:#17643e;box-shadow:0 0 0 0 #39d98a55;border-color:#55e6a0;color:#fff}
-  50%{background:#249b5b;box-shadow:0 0 0 5px #39d98a66;border-color:#a0ffd0;color:#fff}
+  50%{background:#563516;box-shadow:0 0 0 5px #9b713f88;border-color:#d5a65b;color:#fff}
 }
-.ans.good{position:relative;animation:correctAnswerPulse .8s ease-in-out 3;border:2px solid #55e6a0}
+.ans.good{position:relative;animation:correctAnswerPulse .8s ease-in-out 3 4s;border:2px solid #55e6a0}
 @media(prefers-reduced-motion:reduce){.ans.good{animation:none;background:#17643e!important;color:#fff!important}}
 .ans:disabled{cursor:default;opacity:.95}.helps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.help,.btn{border:1px solid #c3a65f;background:#254b78;color:white;border-radius:10px;padding:11px 7px;font-weight:700;cursor:pointer}.help:disabled{opacity:.4}.btn{background:#e2bd60;color:#102747;border:0;width:100%;font-size:16px;padding:14px;margin-top:12px}.helpbox,.result{background:#062247;border-radius:10px;padding:12px;margin-top:12px;line-height:1.5}.hidden{display:none!important}.milestones{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5px}.mile{background:#174477;border-radius:4px;text-align:center;padding:4px 2px;font-size:6px}.mile.active{background:#d7b75e;color:#142b4a;font-weight:900}.sub{font-size:12px;color:#d5e5fa}.gold{color:#f2d17a}
 
@@ -695,14 +695,17 @@ function answer(choice){
  if(!ok){stopVictoryMusic();const finishWrongAnswer=()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";};speakWrongAnswer(q,q[7],q[3+correct],finishWrongAnswer);return}
  if((n+1)%10===0){
   stopQuestionSpeech();
-  const m=(n+1)/10,ranks=["Cư sĩ","Xuất gia","Sa-di","Đại đức","Thượng trí thức","Pháp vương tử"],rank=ranks[m-1];
-  $("milestoneTitle").textContent=`🎉 CHÚC MỪNG! BẠN ĐÃ CHINH PHỤC CỘT MỐC ${m}`;
-  $("rankBadge").textContent=`🏆 DANH HIỆU: ${rank.toUpperCase()} 🏆`;
-  $("milestoneText").textContent=`Bạn đã trả lời đúng ${n+1} câu liên tiếp và đạt danh hiệu ${rank}. Thành tựu đáng trân trọng!`;
-  createMapleRain();$("milestone").classList.remove("hidden");startVictoryMusic();speakMilestoneAnnouncement();return;
+  setTimeout(()=>{
+   const m=(n+1)/10,ranks=["Cư sĩ","Xuất gia","Sa-di","Đại đức","Thượng trí thức","Pháp vương tử"],rank=ranks[m-1];
+   $("milestoneTitle").textContent=`🎉 CHÚC MỪNG! BẠN ĐÃ CHINH PHỤC CỘT MỐC ${m}`;
+   $("rankBadge").textContent=`🏆 DANH HIỆU: ${rank.toUpperCase()} 🏆`;
+   $("milestoneText").textContent=`Bạn đã trả lời đúng ${n+1} câu liên tiếp và đạt danh hiệu ${rank}. Thành tựu đáng trân trọng!`;
+   createMapleRain();$("milestone").classList.remove("hidden");startVictoryMusic();speakMilestoneAnnouncement();
+  },7000);
+  return;
  }
  setTimeout(()=>speakLanhThay(),3000);
- setTimeout(()=>{if(n===59){finishJourney();return}n++;render()},5000);
+ setTimeout(()=>{if(n===59){finishJourney();return}n++;render()},7000);
 }
 function createMapleRain(){
  const rain=$("mapleRain");rain.innerHTML="";
