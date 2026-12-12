@@ -539,7 +539,14 @@ function drawMiles(){
 }
 function stop(){if(timer){clearInterval(timer);timer=null}}
 function updateHelpMeritBadges(){
- const items=[["f","fifty",199],["a","aud",666],["m","monk",666],["b","lettingGo",999],["i","meditation",888],["h","swapQuestion",99],["s","transcend",99999]];
+ const superMode=meritPoints>99999;
+ const lettingGo=$("lettingGo");
+ if(lettingGo){
+  const label=[...lettingGo.childNodes].find(node=>node.nodeType===Node.TEXT_NODE);
+  if(label)label.textContent=superMode?"✨ SIÊU BUÔNG BỎ":"🍃 BUÔNG BỎ";
+  lettingGo.setAttribute("aria-label",superMode?"Siêu Buông Bỏ, bỏ qua 10 câu với giá 9.999 điểm công đức":"Buông Bỏ");
+ }
+ const items=[["f","fifty",199],["a","aud",666],["m","monk",666],["b","lettingGo",superMode?9999:999],["i","meditation",888],["h","swapQuestion",99]];
  items.forEach(([key,id,cost])=>{
   const button=$(id);let badge=button.querySelector(".help-merit");
   if(used[key]){
@@ -864,16 +871,33 @@ function help(kind){
  }
  let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]);let box=$("helpbox");box.classList.remove("hidden");
  if(kind==="b"&&!used.b){
-  used.b=true;$("lettingGo").disabled=true;
-  if(n<30){
-   pendingMeritPoints=Math.max(0,seconds);box.textContent="🍃 Buông hạ quyết tâm kinh qua câu hỏi.";stop();stopQuestionSpeech();speakLettingGoHelp();
-   setTimeout(()=>{if(n===59){finishJourney();return}n++;meditationMode=false;render()},4000);
+  const superMode=meritPoints>99999;
+  if(superMode){
+   const cost=9999;
+   if(meritPoints<cost){box.textContent="✨ Siêu Buông Bỏ cần 9.999 điểm công đức để kích hoạt.";return;}
+   meritPoints-=cost;
+   const skipped=Math.min(10,60-n);
+   score+=skipped;
+   meritPoints+=skipped*40;
+   updateMeritPoints();
+   used.b=true;$("lettingGo").disabled=true;
+   stop();stopQuestionSpeech();meditationMode=false;
+   if(n+skipped>=60){n=60;updateHelpMeritBadges();finishJourney();return;}
+   n+=skipped;render();
+   $("helpbox").classList.remove("hidden");
+   $("helpbox").textContent="✨ SIÊU BUÔNG BỎ! Đã bỏ qua "+skipped+" câu; tất cả được tính đúng và nhận điểm tuyệt đối 40 điểm/câu. Đã trừ 9.999 điểm kích hoạt.";
   }else{
-   let wrong=[0,1,2,3].filter(i=>i!==correct);
-   let removed=wrong[Math.floor(Math.random()*wrong.length)];
-   const b=$("answers").children[removed];
-   if(b){b.disabled=true;b.style.visibility="hidden";b.setAttribute("aria-label","Phương án sai đã bị loại bỏ");}
-   box.textContent="🍃 Buông bỏ: Đã loại bỏ một phương án sai. Quyền trợ giúp này chỉ sử dụng được một lần.";
+   used.b=true;$("lettingGo").disabled=true;
+   if(n<30){
+    pendingMeritPoints=Math.max(0,seconds);box.textContent="🍃 Buông hạ quyết tâm kinh qua câu hỏi.";stop();stopQuestionSpeech();speakLettingGoHelp();
+    setTimeout(()=>{if(n===59){finishJourney();return}n++;meditationMode=false;render()},4000);
+   }else{
+    let wrong=[0,1,2,3].filter(i=>i!==correct);
+    let removed=wrong[Math.floor(Math.random()*wrong.length)];
+    const b=$("answers").children[removed];
+    if(b){b.disabled=true;b.style.visibility="hidden";b.setAttribute("aria-label","Phương án sai đã bị loại bỏ");}
+    box.textContent="🍃 Buông bỏ: Đã loại bỏ một phương án sai. Quyền trợ giúp này chỉ sử dụng được một lần.";
+   }
   }
  }
  else if(kind==="i"&&!used.i){
