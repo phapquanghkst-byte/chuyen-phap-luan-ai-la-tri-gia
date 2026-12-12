@@ -561,7 +561,7 @@ function parseDelimitedQuestions(source,delimiter){
  }
  row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);
  if(!rows.length)return [];
- const aliases={category:["chude","theloai","category","topic"],difficulty:["mucdo","capdo","difficulty","level"],question:["cauhoi","noidungcauhoi","question"],a:["a","phuonga","dapana","optiona"],b:["b","phuongb","dapanb","optionb"],c:["c","phuongc","dapanc","optionc"],d:["d","phuongd","dapand","optiond"],correct:["dapandung","dapanchinhxac","dung","correct","answer"],explanation:["giaithich","explanation","reason"],source:["nguon","nguonthamkhao","source","reference"],topic:["chudephathoc","chude","phathoc","buddhisttopic"],collection:["boking","botu","tulieu","collection","sutra"],compiler:["nguoibiensoan","biensoan","compiler","author"]};
+ const aliases={category:["chude","theloai","category","topic"],difficulty:["mucdo","capdo","difficulty","level"],question:["cauhoi","noidungcauhoi","question"],a:["a","phuonga","dapana","optiona"],b:["b","phuongb","dapanb","optionb"],c:["c","phuongc","dapanc","optionc"],d:["d","phuongd","dapand","optiond"],correct:["dapandung","dapanchinhxac","dung","correct","answer"],explanation:["giaithich","explanation","reason"],source:["nguon","nguonthamkhao","source","reference"],topic:["chudephathoc","phathoc","buddhisttopic"],collection:["bokinh","boking","botu","tulieu","collection","sutra"],compiler:["nguoibiensoan","biensoan","compiler","author"]};
  const headers=rows[0].map(normalizeBulkHeader),ix={};
  Object.entries(aliases).forEach(([key,names])=>{ix[key]=headers.findIndex(h=>names.map(normalizeBulkHeader).includes(h));});
  const hasHeader=ix.category>=0&&ix.question>=0&&ix.a>=0,body=hasHeader?rows.slice(1):rows;
