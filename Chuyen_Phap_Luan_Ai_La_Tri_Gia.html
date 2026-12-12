@@ -192,6 +192,10 @@ header h2.gold,.gold,.timer,.meta{color:#8b682b}
 #restart.btn{display:block;width:fit-content;max-width:100%;margin:10px auto 26px;padding:14px 28px;border:2px solid #966f31;border-radius:18px;font-size:22px;line-height:1.25;font-weight:900;box-shadow:0 2px 0 #8a642c55}
 #finishMeme{display:block;margin-top:24px}
 
+/* Thu gọn màn hình kết thúc theo góp ý: chỉ giữ thông báo, chơi lại và meme */
+#finish:not(.hidden) .record-entry,
+#finish:not(.hidden) #viewHallOfFame{display:none!important}
+
 /* Giao diện kết thúc: ẩn phần bảng mốc và chân trang để màn hình gọn hơn */
 #finish:not(.hidden) ~ .line,
 #finish:not(.hidden) ~ .meta,
