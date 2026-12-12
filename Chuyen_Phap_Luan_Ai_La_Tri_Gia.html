@@ -814,6 +814,7 @@ function createMapleRain(){
 function finishJourney(){
  stopVictoryMusic();$("play").classList.add("hidden");$("milestone").classList.add("hidden");$("finish").classList.remove("hidden");$("musicMode").hidden=false;$("musicMode").classList.remove("hidden");$("meritBadge").hidden=true;
  $("finalText").textContent=`Hoan hỷ chúc mừng! Bạn đã hoàn thành 60 câu hỏi và đạt danh hiệu PHÁP VƯƠNG TỬ với ${score}/60 câu đúng.`;
+ if(hallOfFameUnlocked())openRecordEntry();
 }
 
 /* Lưu Danh Sử: bảng thành tích được lưu cục bộ trên thiết bị. */
@@ -827,7 +828,7 @@ function hallOfFameUnlocked(){try{return localStorage.getItem(HALL_OF_FAME_UNLOC
 function unlockHallOfFame(){try{localStorage.setItem(HALL_OF_FAME_UNLOCK_KEY,"1")}catch(e){} $("openHallOfFame").classList.remove("hidden");}
 function showHallOfFame(){
  if(!hallOfFameUnlocked())return;
- const records=readHallRecords().sort((a,b)=>b.score-a.score||b.questions-a.questions||Number(b.completed)-Number(a.completed)||a.savedAt-b.savedAt).slice(0,5);
+ const records=readHallRecords().sort((a,b)=>b.score-a.score||b.questions-a.questions||Number(b.completed)-Number(a.completed)||a.savedAt-b.savedAt).slice(0,10);
  const host=$("hallRecords");
  if(!records.length){host.innerHTML='<div class="hall-empty">Chưa có đạo hữu nào ghi danh. Hãy là người đầu tiên lưu lại thành tích!</div>';}
  else{
@@ -835,6 +836,7 @@ function showHallOfFame(){
  }
  $("hallOfFame").classList.remove("hidden");
 }
+function openRecordEntry(){ $("recordName").value=""; $("recordFeedback").textContent=""; $("saveRecord").disabled=false; showHallOfFame(); $("recordName").focus(); }
 function closeHallOfFame(){$("hallOfFame").classList.add("hidden");}
 $("openHallOfFame").onclick=showHallOfFame;
 $("viewHallOfFame").onclick=showHallOfFame;
@@ -848,9 +850,9 @@ $("saveRecord").onclick=()=>{
  records.push({name,score:Number(score)||0,questions:Math.min(60,Math.max(1,n+1)),completed:(n===59&&score===60),savedAt:Date.now()});
  records.sort((a,b)=>b.score-a.score||b.questions-a.questions||Number(b.completed)-Number(a.completed)||a.savedAt-b.savedAt);
  try{
-  localStorage.setItem(HALL_OF_FAME_KEY,JSON.stringify(records.slice(0,5)));
+  localStorage.setItem(HALL_OF_FAME_KEY,JSON.stringify(records.slice(0,10)));
   $("recordFeedback").textContent="Đã ghi danh thành công! Thành tích của đạo hữu đã được lưu trên thiết bị này.";
-  $("saveRecord").disabled=true;
+  $("saveRecord").disabled=true; showHallOfFame();
  }catch(e){$("recordFeedback").textContent="Thiết bị chưa cho phép lưu dữ liệu. Vui lòng kiểm tra cài đặt trình duyệt.";}
 };
 
@@ -863,6 +865,7 @@ $("stopMilestone").onclick=()=>{
  stopVictoryMusic();$("milestone").classList.add("hidden");$("play").classList.add("hidden");$("finish").classList.remove("hidden");$("musicMode").classList.remove("hidden");$("meritBadge").hidden=true;
  $("progress").textContent="KẾT THÚC";
  $("finalText").textContent=`Đạo hữu đã dừng hành trình tại cột mốc ${n+1}/60, với ${score} câu trả lời đúng. Hoan hỷ ghi nhận sự tinh tấn!`;
+ if(hallOfFameUnlocked())openRecordEntry();
 };
 
 function help(kind){
