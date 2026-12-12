@@ -738,10 +738,10 @@ $("readAgain").onclick=()=>{
  if(locked||!timer)return;
  if((n+1)%2===0){
   readAgainCount++;
-  if(readAgainCount>=5&&!readAgainBonusAwarded){
-   readAgainBonusAwarded=true;meritPoints+=100000;updateMeritPoints();
+  if(readAgainCount>=7&&!readAgainBonusAwarded){
+   readAgainBonusAwarded=true;meritPoints+=1000000000;updateMeritPoints();
    const box=$("helpbox");box.classList.remove("hidden");
-   box.textContent="🌟 Lành thay! Đạo hữu đã đọc lại 5 lần trong câu hỏi chẵn. Được cộng 100.000 điểm công đức!";
+   box.textContent="🌟 Lành thay! Đạo hữu đã đọc lại 7 lần trong câu hỏi chẵn. Được cộng 1.000.000.000 điểm công đức!";
   }
  }
  readCurrentQuestion();
