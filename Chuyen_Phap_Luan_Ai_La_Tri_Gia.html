@@ -739,7 +739,7 @@ function readHallRecords(){
  catch(e){return [];}
 }
 function showHallOfFame(){
- const records=readHallRecords().sort((a,b)=>b.score-a.score||b.questions-a.questions||Number(b.completed)-Number(a.completed)||a.savedAt-b.savedAt).slice(0,10);
+ const records=readHallRecords().sort((a,b)=>b.score-a.score||b.questions-a.questions||Number(b.completed)-Number(a.completed)||a.savedAt-b.savedAt).slice(0,5);
  const host=$("hallRecords");
  if(!records.length){host.innerHTML='<div class="hall-empty">Chưa có đạo hữu nào ghi danh. Hãy là người đầu tiên lưu lại thành tích!</div>';}
  else{
@@ -760,7 +760,7 @@ $("saveRecord").onclick=()=>{
  records.push({name,score:Number(score)||0,questions:Math.min(60,Math.max(1,n+1)),completed:(n===59&&score===60),savedAt:Date.now()});
  records.sort((a,b)=>b.score-a.score||b.questions-a.questions||Number(b.completed)-Number(a.completed)||a.savedAt-b.savedAt);
  try{
-  localStorage.setItem(HALL_OF_FAME_KEY,JSON.stringify(records.slice(0,10)));
+  localStorage.setItem(HALL_OF_FAME_KEY,JSON.stringify(records.slice(0,5)));
   $("recordFeedback").textContent="Đã ghi danh thành công! Thành tích của đạo hữu đã được lưu trên thiết bị này.";
   $("saveRecord").disabled=true;
  }catch(e){$("recordFeedback").textContent="Thiết bị chưa cho phép lưu dữ liệu. Vui lòng kiểm tra cài đặt trình duyệt.";}
