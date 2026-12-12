@@ -805,7 +805,7 @@ function help(kind){
  if(kind==="b"&&!used.b){
   used.b=true;$("lettingGo").disabled=true;
   if(n<30){
-   box.textContent="🍃 Buông bỏ: Đã bỏ qua câu hỏi này. Câu được bỏ qua không tính điểm và không kích hoạt cột mốc; hành trình tiếp tục ở câu kế tiếp.";
+   box.textContent="🍃 Buông hạ quyết tâm kinh qua câu hỏi.";speakLettingGoHelp();
    stop();stopQuestionSpeech();
    setTimeout(()=>{if(n===59){finishJourney();return}n++;meditationMode=false;render()},1200);
   }else{
@@ -850,6 +850,16 @@ function help(kind){
  else if(kind==="m"&&!used.m){used.m=true;$("monk").disabled=true;box.innerHTML="<b>🙏 Bần đạo gợi ý:</b><br>"+escapeHTML(q[8]);speakMonkHelp(q[8])}
 }
 
+function speakLettingGoHelp(){
+ if(!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance("Buông hạ quyết tâm kinh qua câu hỏi.");
+ utterance.lang="vi-VN";utterance.rate=1.08;utterance.pitch=0.92;
+ const voices=window.speechSynthesis.getVoices();
+ const vietnameseVoice=voices.find(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
+ if(vietnameseVoice)utterance.voice=vietnameseVoice;
+ window.speechSynthesis.speak(utterance);
+}
 function speakMeditationHelp(){
  if(!("speechSynthesis" in window))return;
  window.speechSynthesis.cancel();
