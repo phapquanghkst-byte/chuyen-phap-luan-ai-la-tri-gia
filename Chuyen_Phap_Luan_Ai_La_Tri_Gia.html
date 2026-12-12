@@ -537,28 +537,15 @@ function updateHelpMeritBadges(){
 function updateMeritPoints(){ $("meritPoints").textContent=meritPoints; }
 $("meritBadge").onclick=()=>{
  if(locked||$("play").classList.contains("hidden")||(!timer&&!meditationMode))return;
- const choices=[
-  {key:"f",id:"fifty",name:"½ Nhị nguyên",cost:199},
-  {key:"a",id:"aud",name:"Thưa đại chúng",cost:666},
-  {key:"m",id:"monk",name:"Thỉnh trụ trì",cost:666},
-  {key:"b",id:"lettingGo",name:"Buông bỏ",cost:999},
-  {key:"i",id:"meditation",name:"Nhập định",cost:888},
-  {key:"h",id:"swapQuestion",name:"Hoán pháp",cost:99}
- ];
+ const wrong=[...$("answers").children].filter((b,i)=>i!=="ABCD".indexOf(DATA[questionOrder[n]][7])&&!b.disabled&&b.style.visibility!=="hidden");
+ if(wrong.length<=1){const box=$("helpbox");box.classList.remove("hidden");box.textContent="🌟 Chỉ còn một phương án sai có thể loại bỏ hoặc không còn phương án phù hợp.";return;}
+ const cost=100;
  const box=$("helpbox");box.classList.remove("hidden");
- const available=choices.filter(x=>used[x.key]);
- if(!available.length){box.textContent="🌟 Các quyền trợ giúp đều đang sẵn sàng, chưa có quyền nào cần khôi phục.";return;}
- box.innerHTML="<b>🌟 DÙNG ĐIỂM CÔNG ĐỨC KHÔI PHỤC QUYỀN TRỢ GIÚP</b><div class='restore-list' style='display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px'></div><small style='display:block;margin-top:7px'>Chọn một quyền đã sử dụng để khôi phục.</small>";
- const list=box.querySelector(".restore-list");
- available.forEach(x=>{
-  const b=document.createElement("button");b.type="button";b.className="help";b.textContent=x.name+" · "+x.cost+" điểm";b.disabled=meritPoints<x.cost;
-  b.onclick=()=>{
-   if(!used[x.key]||meritPoints<x.cost)return;
-   meritPoints-=x.cost;used[x.key]=false;$(x.id).disabled=false;updateMeritPoints();updateHelpMeritBadges();
-   box.textContent="🌟 Đã khôi phục quyền trợ giúp: "+x.name+". Đã trừ "+x.cost+" điểm công đức.";
-  };
-  list.appendChild(b);
- });
+ if(meritPoints<cost){box.textContent="🌟 Chưa đủ điểm công đức. Cần "+cost+" điểm để loại bỏ một phương án sai.";return;}
+ const chosen=wrong[Math.floor(Math.random()*wrong.length)];
+ chosen.disabled=true;chosen.style.visibility="hidden";chosen.setAttribute("aria-label","Phương án sai đã được loại bỏ bằng điểm công đức");
+ meritPoints-=cost;updateMeritPoints();
+ box.textContent="🌟 Đã dùng "+cost+" điểm công đức để loại bỏ một phương án sai.";
 };
 function clock(){ $("clock").textContent=seconds;$("bar").style.width=(seconds/40*100)+"%";$("clock").style.color=seconds<=10?"#a00000":"#4a2d08";}
 function runClock(){stop();if(meditationMode){clock();return}seconds=40;clock();timer=setInterval(()=>{seconds--;clock();if(seconds<=0){stop();answer(null)}},1000)}
@@ -589,7 +576,7 @@ function render(){
  $("question").textContent=q[2];$("answers").innerHTML="";
  q.slice(3,7).forEach((v,i)=>{let b=document.createElement("button");b.className="ans";b.innerHTML=`<b class="gold">${"ABCD"[i]}.</b> ${escapeHTML(v)}`;b.onclick=()=>{if(locked)return;selected=i;document.querySelectorAll(".ans").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");answer(i)};$("answers").appendChild(b)});
  $("helpbox").classList.add("hidden");$("result").classList.add("hidden");
- $("fifty").disabled=used.f;$("aud").disabled=used.a;$("monk").disabled=used.m;$("swapQuestion").disabled=used.h;$("meditation").disabled=used.i;$("lettingGo").disabled=used.b;updateHelpMeritBadges();
+ $("fifty").disabled=false;$("aud").disabled=false;$("monk").disabled=false;$("swapQuestion").disabled=false;$("meditation").disabled=false;$("lettingGo").disabled=false;updateHelpMeritBadges();
  drawMiles();runClock();readCurrentQuestion();
 }
 
@@ -841,6 +828,15 @@ $("stopMilestone").onclick=()=>{
 
 function help(kind){
  if((!timer&&!meditationMode)||locked)return;
+ const restoreCosts={f:199,a:666,m:666,b:999,i:888,h:99};
+ const restoreIds={f:"fifty",a:"aud",m:"monk",b:"lettingGo",i:"meditation",h:"swapQuestion"};
+ if(used[kind]){
+  const cost=restoreCosts[kind],box=$("helpbox");box.classList.remove("hidden");
+  if(meritPoints<cost){box.textContent="🌟 Cần "+cost+" điểm công đức để khôi phục quyền trợ giúp này.";return;}
+  meritPoints-=cost;used[kind]=false;$(restoreIds[kind]).disabled=false;updateMeritPoints();updateHelpMeritBadges();
+  box.textContent="🌟 Đã khôi phục quyền trợ giúp. Đã trừ "+cost+" điểm công đức.";
+  return;
+ }
  let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]);let box=$("helpbox");box.classList.remove("hidden");
  if(kind==="b"&&!used.b){
   used.b=true;$("lettingGo").disabled=true;
