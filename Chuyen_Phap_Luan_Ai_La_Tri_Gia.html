@@ -819,8 +819,15 @@ const milestoneThemes=[
 ];
 function applyMilestoneTheme(index){
  const theme=milestoneThemes[Math.max(0,Math.min(milestoneThemes.length-1,index-1))];
- const root=$("milestone");
- Object.entries(theme).forEach(([key,value])=>root.style.setProperty("--milestone-"+key,value));
+ const root=$("milestone"),card=root.querySelector(".result");
+ root.style.background=theme.backdrop;
+ card.style.background=theme.card;card.style.borderColor=theme.border;card.style.color=theme.text;
+ $("milestoneTitle").style.color=theme.title;
+ $("rankBadge").style.background=theme.accent;$("rankBadge").style.borderColor=theme.border;
+ $("milestoneText").style.color=theme.text;
+ root.querySelector(".continue-question").style.color=theme.title;
+ $("continueMilestone").style.background=theme.button;$("continueMilestone").style.color=theme.buttonText;$("continueMilestone").style.borderColor=theme.border;
+ $("stopMilestone").style.background=theme.secondary;$("stopMilestone").style.color="#fff4dc";$("stopMilestone").style.borderColor=theme.border;
 }
 function createMapleRain(){
  const rain=$("mapleRain");rain.innerHTML="";
