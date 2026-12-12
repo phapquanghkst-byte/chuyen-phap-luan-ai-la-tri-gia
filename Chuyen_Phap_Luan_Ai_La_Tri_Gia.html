@@ -641,16 +641,20 @@ function speakMonkHelp(helpText){
  if(vietnameseVoice)utterance.voice=vietnameseVoice;
  window.speechSynthesis.speak(utterance);
 }
-function speakWrongAnswer(letter,answerText){
- if(!("speechSynthesis" in window))return;
+function speakWrongAnswer(q,letter,answerText,onFinished){
+ if(!("speechSynthesis" in window)){onFinished();return;}
  window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance("Đạo hữu đã sai rồi. Câu trả lời đúng phải là "+letter+". "+answerText);
- utterance.lang="vi-VN";utterance.rate=1.18;utterance.pitch=0.92;
+ const questionAndChoices="Câu hỏi. "+q[2]+". "+["A","B","C","D"].map((key,i)=>"Đáp án "+key+". "+q[3+i]).join(". ");
+ const utterance=new SpeechSynthesisUtterance("Đạo hữu chưa chọn chính xác. "+questionAndChoices+". Đáp án đúng là "+letter+". "+answerText+". Giải thích. "+q[8]);
+ utterance.lang="vi-VN";utterance.rate=1.08;utterance.pitch=0.92;
  const voices=window.speechSynthesis.getVoices();
  const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
  const maleVietnameseVoice=vietnameseVoices.find(v=>/(^|[\\s_-])male([\\s_-]|$)|(^|[\\s_-])nam([\\s_-]|$)|masculine/i.test(v.name));
  const vietnameseVoice=maleVietnameseVoice||vietnameseVoices[0];
  if(vietnameseVoice)utterance.voice=vietnameseVoice;
+ let finished=false;
+ const finish=()=>{if(finished)return;finished=true;onFinished();};
+ utterance.onend=finish;utterance.onerror=finish;
  window.speechSynthesis.speak(utterance);
 }
 function speakChosenAnswer(choice){
@@ -675,7 +679,7 @@ $("pauseSpeech").onclick=()=>{
 };
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function answer(choice){
- if(locked)return;locked=true;stop();stopQuestionSpeech();let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]),ok=choice===correct;if(ok&&choice!==null)speakChosenAnswer(choice);else if(!ok&&choice!==null)speakWrongAnswer(q[7],q[3+correct]);
+ if(locked)return;locked=true;stop();stopQuestionSpeech();let q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]),ok=choice===correct;if(ok&&choice!==null)speakChosenAnswer(choice);
  if(ok)score++;
  document.querySelectorAll(".ans").forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add("good");else if(i===choice)b.classList.add("bad")});
  $("result").classList.remove("hidden");
@@ -683,7 +687,7 @@ function answer(choice){
  $("result").innerHTML = ok
    ? '<b style="color:#78e2a0">🎉 CHÍNH XÁC!</b><p>' + escapeHTML(q[8]) + '</p>'
    : '<b style="color:#ff9999">' + (choice===null ? "⏰ HẾT GIỜ!" : "RẤT TIẾC, CHƯA CHÍNH XÁC!") + '</b><p>Đáp án đúng: ' + q[7] + '. ' + escapeHTML(q[3+correct]) + '</p><p>' + escapeHTML(q[8]) + '</p>' + memeHtml;
- if(!ok){stopVictoryMusic();setTimeout(()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";},4000);return}
+ if(!ok){stopVictoryMusic();const finishWrongAnswer=()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";};speakWrongAnswer(q,q[7],q[3+correct],finishWrongAnswer);return}
  if((n+1)%10===0){
   stopQuestionSpeech();
   const m=(n+1)/10,ranks=["Cư sĩ","Xuất gia","Sa-di","Đại đức","Thượng trí thức","Pháp vương tử"],rank=ranks[m-1];
