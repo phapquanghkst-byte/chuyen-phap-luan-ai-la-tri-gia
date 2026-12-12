@@ -584,7 +584,7 @@ function shuffleDisplayedAnswers(q){
  return updated;
 }
 function render(){
- locked=false;selected=null;let q=shuffleDisplayedAnswers(DATA[questionOrder[n]]);
+ locked=false;selected=null;readAgainCount=0;readAgainBonusAwarded=false;$("readAgain").textContent="🔊 ĐỌC LẠI";let q=shuffleDisplayedAnswers(DATA[questionOrder[n]]);
  $("progress").textContent=`CÂU ${n+1} / 60`; $("source").textContent=q[0]+" · "+q[1];
 
  $("question").textContent=q[2];$("answers").innerHTML="";
@@ -735,13 +735,14 @@ function speakChosenAnswer(choice){
  window.speechSynthesis.speak(utterance);
 }
 $("readAgain").onclick=()=>{
- if(locked||!timer||!("speechSynthesis" in window))return;
- readAgainCount++;
- $("readAgain").textContent="🔊 ĐỌC LẠI ("+Math.min(readAgainCount,5)+"/5)";
- if(readAgainCount>=5&&!readAgainBonusAwarded){
-  readAgainBonusAwarded=true;meritPoints+=100000;updateMeritPoints();
-  const box=$("helpbox");box.classList.remove("hidden");
-  box.textContent="🌟 Lành thay! Đạo hữu đã đọc lại 5 lần trong một lượt chơi. Được cộng 100.000 điểm công đức!";
+ if(locked||!timer)return;
+ if((n+1)%2===0){
+  readAgainCount++;
+  if(readAgainCount>=5&&!readAgainBonusAwarded){
+   readAgainBonusAwarded=true;meritPoints+=100000;updateMeritPoints();
+   const box=$("helpbox");box.classList.remove("hidden");
+   box.textContent="🌟 Lành thay! Đạo hữu đã đọc lại 5 lần trong câu hỏi chẵn. Được cộng 100.000 điểm công đức!";
+  }
  }
  readCurrentQuestion();
 };
