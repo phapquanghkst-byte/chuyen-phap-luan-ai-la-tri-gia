@@ -523,16 +523,29 @@ function drawMiles(){
 function stop(){if(timer){clearInterval(timer);timer=null}}
 function updateMeritPoints(){ $("meritPoints").textContent=meritPoints; }
 $("meritBadge").onclick=()=>{
- if(locked||$("play").classList.contains("hidden"))return;
- if(meritPoints<100){$("helpbox").classList.remove("hidden");$("helpbox").textContent="🌟 Chưa đủ 100 điểm công đức để đổi quyền trợ giúp.";return;}
- const q=DATA[questionOrder[n]],correct="ABCD".indexOf(q[7]);
- const available=[0,1,2,3].filter(i=>i!==correct&&$("answers").children[i]&&!$("answers").children[i].disabled&&$("answers").children[i].style.visibility!=="hidden");
- if(!available.length){$("helpbox").classList.remove("hidden");$("helpbox").textContent="Không còn phương án sai nào để loại bỏ.";return;}
- const removed=available[Math.floor(Math.random()*available.length)];
- const button=$("answers").children[removed];
- button.disabled=true;button.style.visibility="hidden";button.setAttribute("aria-label","Phương án sai đã bị loại bỏ bằng điểm công đức");
- meritPoints-=100;updateMeritPoints();
- $("helpbox").classList.remove("hidden");$("helpbox").textContent="🌟 Đã dùng 100 điểm công đức để loại bỏ một phương án sai.";
+ if(locked||$("play").classList.contains("hidden")||(!timer&&!meditationMode))return;
+ const choices=[
+  {key:"f",id:"fifty",name:"½ Nhị nguyên",cost:199},
+  {key:"a",id:"aud",name:"Thưa đại chúng",cost:666},
+  {key:"m",id:"monk",name:"Thỉnh trụ trì",cost:666},
+  {key:"b",id:"lettingGo",name:"Buông bỏ",cost:999},
+  {key:"i",id:"meditation",name:"Nhập định",cost:888},
+  {key:"h",id:"swapQuestion",name:"Hoán pháp",cost:99}
+ ];
+ const box=$("helpbox");box.classList.remove("hidden");
+ const available=choices.filter(x=>used[x.key]);
+ if(!available.length){box.textContent="🌟 Các quyền trợ giúp đều đang sẵn sàng, chưa có quyền nào cần khôi phục.";return;}
+ box.innerHTML="<b>🌟 DÙNG ĐIỂM CÔNG ĐỨC KHÔI PHỤC QUYỀN TRỢ GIÚP</b><div class='restore-list' style='display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px'></div><small style='display:block;margin-top:7px'>Chọn một quyền đã sử dụng để khôi phục.</small>";
+ const list=box.querySelector(".restore-list");
+ available.forEach(x=>{
+  const b=document.createElement("button");b.type="button";b.className="help";b.textContent=x.name+" · "+x.cost+" điểm";b.disabled=meritPoints<x.cost;
+  b.onclick=()=>{
+   if(!used[x.key]||meritPoints<x.cost)return;
+   meritPoints-=x.cost;used[x.key]=false;$(x.id).disabled=false;updateMeritPoints();
+   box.textContent="🌟 Đã khôi phục quyền trợ giúp: "+x.name+". Đã trừ "+x.cost+" điểm công đức.";
+  };
+  list.appendChild(b);
+ });
 };
 function clock(){ $("clock").textContent=seconds;$("bar").style.width=(seconds/40*100)+"%";$("clock").style.color=seconds<=10?"#a00000":"#4a2d08";}
 function runClock(){stop();if(meditationMode){clock();return}seconds=40;clock();timer=setInterval(()=>{seconds--;clock();if(seconds<=0){stop();answer(null)}},1000)}
