@@ -838,12 +838,16 @@ function help(kind){
    box.textContent="Hiện chưa tìm được câu hỏi thay thế cùng mức độ. Đạo hữu hãy tiếp tục câu này nhé.";
    return;
   }
-  const replacementIndex=candidates[Math.floor(Math.random()*candidates.length)];
-  questionOrder[n]=replacementIndex;used.h=true;
-  render();
-  $("helpbox").classList.remove("hidden");
-  $("helpbox").textContent="🔄 Hoán pháp thành công! Câu hỏi mới cùng mức độ đã được thay thế. Thời gian được đặt lại 40 giây.";
+  used.h=true;$("swapQuestion").disabled=true;
+  box.textContent="🔄 Đổi câu khác cho tiểu tăng.";
   speakHoanPhapHelp();
+  stop();stopQuestionSpeech();
+  setTimeout(()=>{
+   questionOrder[n]=candidates[Math.floor(Math.random()*candidates.length)];
+   meditationMode=false;render();
+   $("helpbox").classList.remove("hidden");
+   $("helpbox").textContent="🔄 Hoán pháp thành công! Câu hỏi mới cùng mức độ đã được thay thế. Thời gian được đặt lại 40 giây.";
+  },4000);
  }
  else if(kind==="f"&&!used.f){used.f=true;$("fifty").disabled=true;let wrong=[0,1,2,3].filter(i=>i!==correct);wrong=wrong.slice(0,2);wrong.forEach(i=>{let b=$("answers").children[i];b.style.visibility="hidden"});box.textContent="50/50: Đã loại bỏ hai phương án sai.";speakFiftyHelp([0,1,2,3].filter(i=>!wrong.includes(i)))}
  else if(kind==="a"&&!used.a){used.a=true;$("aud").disabled=true;let values=[0,0,0,0];let correctPct=68+Math.floor(Math.random()*17),remain=100-correctPct;let wrong=[0,1,2,3].filter(i=>i!==correct);values[correct]=correctPct;let x=Math.floor(remain*.5),y=Math.floor(remain*.3);values[wrong[0]]=x;values[wrong[1]]=y;values[wrong[2]]=remain-x-y;box.innerHTML="<b>👥 Tỷ lệ khảo chúng sanh (mô phỏng)</b><br>"+values.map((v,i)=>`${"ABCD"[i]}: ${v}%`).join(" · ")+"<br><b>Giải thích:</b> "+escapeHTML(q[8]);speakAudienceHelp(q[8],values)}
