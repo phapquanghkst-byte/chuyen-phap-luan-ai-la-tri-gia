@@ -542,7 +542,7 @@ $("cancelEditQuestion").onclick=()=>clearQuestionForm();
 let pendingBulkQuestions=[];
 const QUESTION_LEVELS=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];
 function normalizeBulkHeader(value){
- return String(value||"").trim().toLocaleLowerCase("vi").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"");
+ return String(value||"").trim().toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"");
 }
 function parseDelimitedQuestions(source,delimiter){
  const rows=[];let row=[],cell="",quoted=false;
@@ -551,7 +551,7 @@ function parseDelimitedQuestions(source,delimiter){
   if(ch==='"'&&quoted&&source[i+1]==='"'){cell+='"';i++;continue;}
   if(ch==='"'){quoted=!quoted;continue;}
   if(ch===delimiter&&!quoted){row.push(cell);cell="";continue;}
-  if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&source[i+1]==="\\n")i++;row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);row=[];cell="";continue;}
+  if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&source[i+1]==="\n")i++;row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);row=[];cell="";continue;}
   cell+=ch;
  }
  row.push(cell);if(row.some(v=>String(v).trim()))rows.push(row);
@@ -576,7 +576,7 @@ function parseBulkQuestionText(source){
   if(!Array.isArray(list))throw new Error("JSON cần là mảng câu hỏi hoặc có trường customQuestions / questions / data.");
   rows=list.map(bulkObjectToQuestion);
  }else{
-  const firstLine=input.split(/\\r?\\n/,1)[0],delimiter=firstLine.includes("\\t")?"\\t":",";
+  const firstLine=input.split(/\r?\n/,1)[0],delimiter=firstLine.includes("\t")?"\t":",";
   rows=parseDelimitedQuestions(input,delimiter);
  }
  const valid=[],errors=[];
@@ -591,7 +591,7 @@ function parseBulkQuestionText(source){
  return {valid,errors};
 }
 function bulkQuestionKey(q){
- return [q[0],q[2]].map(v=>String(v||"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"")).join("|");
+ return [q[0],q[2]].map(v=>String(v||"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"")).join("|");
 }
 $("bulkQuestionFile").addEventListener("change",async event=>{
  const file=event.target.files&&event.target.files[0];if(!file)return;
