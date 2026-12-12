@@ -697,7 +697,7 @@ function answer(choice){
    : '<b style="color:#ff9999">' + (choice===null ? "⏰ HẾT GIỜ!" : "RẤT TIẾC, CHƯA CHÍNH XÁC!") + '</b>';
  const resultBody=ok
    ? '<p>' + escapeHTML(q[8]) + '</p>'
-   : '<p>Đáp án đúng: ' + q[7] + '. ' + escapeHTML(q[3+correct]) + '</p><p>' + escapeHTML(q[8]) + '</p>' + memeHtml;
+   : '<p>' + escapeHTML(q[8]) + '</p>';
  $("result").innerHTML = "";
  setTimeout(()=>{$("result").innerHTML=resultHeading+resultBody;},4000);
  if(!ok){stopVictoryMusic();setTimeout(()=>{const correctButton=document.querySelectorAll(".ans")[correct];if(correctButton)correctButton.classList.add("good","reveal-now");},4000);const finishWrongAnswer=()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";};speakWrongAnswer(q,q[7],q[3+correct],finishWrongAnswer);return}
