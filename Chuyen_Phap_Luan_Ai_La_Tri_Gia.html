@@ -618,10 +618,11 @@ function speakFiftyHelp(remaining){
  if(vietnameseVoice)utterance.voice=vietnameseVoice;
  window.speechSynthesis.speak(utterance);
 }
-function speakAudienceHelp(helpText){
+function speakAudienceHelp(helpText,values){
  if(!("speechSynthesis" in window))return;
  window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance("Đạo hữu cứu bần tăng. "+helpText);
+ const percentageText=values? "Tỷ lệ khảo chúng sanh mô phỏng. "+values.map((value,index)=>"Đáp án "+["A","B","C","D"][index]+": "+value+" phần trăm.").join(" "):"";
+ const utterance=new SpeechSynthesisUtterance("Đạo hữu cứu bần tăng. "+percentageText+" Giải thích: "+helpText);
  utterance.lang="vi-VN";utterance.rate=1.18;utterance.pitch=0.92;
  const voices=window.speechSynthesis.getVoices();
  const vietnameseVoices=voices.filter(v=>/^vi(-|_)?VN$/i.test(v.lang)||/^vi/i.test(v.lang));
@@ -799,7 +800,7 @@ function help(kind){
   speakHoanPhapHelp();
  }
  else if(kind==="f"&&!used.f){used.f=true;$("fifty").disabled=true;let wrong=[0,1,2,3].filter(i=>i!==correct);wrong=wrong.slice(0,2);wrong.forEach(i=>{let b=$("answers").children[i];b.style.visibility="hidden"});box.textContent="50/50: Đã loại bỏ hai phương án sai.";speakFiftyHelp([0,1,2,3].filter(i=>!wrong.includes(i)))}
- else if(kind==="a"&&!used.a){used.a=true;$("aud").disabled=true;let values=[0,0,0,0];let correctPct=68+Math.floor(Math.random()*17),remain=100-correctPct;let wrong=[0,1,2,3].filter(i=>i!==correct);values[correct]=correctPct;let x=Math.floor(remain*.5),y=Math.floor(remain*.3);values[wrong[0]]=x;values[wrong[1]]=y;values[wrong[2]]=remain-x-y;box.innerHTML="<b>👥 Tỷ lệ khảo chúng sanh (mô phỏng)</b><br>"+values.map((v,i)=>`${"ABCD"[i]}: ${v}%`).join(" · ")+"<br><b>Giải thích:</b> "+escapeHTML(q[8]);speakAudienceHelp(q[8])}
+ else if(kind==="a"&&!used.a){used.a=true;$("aud").disabled=true;let values=[0,0,0,0];let correctPct=68+Math.floor(Math.random()*17),remain=100-correctPct;let wrong=[0,1,2,3].filter(i=>i!==correct);values[correct]=correctPct;let x=Math.floor(remain*.5),y=Math.floor(remain*.3);values[wrong[0]]=x;values[wrong[1]]=y;values[wrong[2]]=remain-x-y;box.innerHTML="<b>👥 Tỷ lệ khảo chúng sanh (mô phỏng)</b><br>"+values.map((v,i)=>`${"ABCD"[i]}: ${v}%`).join(" · ")+"<br><b>Giải thích:</b> "+escapeHTML(q[8]);speakAudienceHelp(q[8],values)}
  else if(kind==="m"&&!used.m){used.m=true;$("monk").disabled=true;box.innerHTML="<b>🙏 Bần đạo gợi ý:</b><br>"+escapeHTML(q[8]);speakMonkHelp(q[8])}
 }
 
