@@ -584,7 +584,7 @@ function shuffleDisplayedAnswers(q){
  return updated;
 }
 function render(){
- locked=false;selected=null;readAgainCount=0;readAgainBonusAwarded=false;$("readAgain").textContent="🔊 ĐỌC LẠI";let q=shuffleDisplayedAnswers(DATA[questionOrder[n]]);
+ locked=false;selected=null;readAgainCount=0;$("readAgain").textContent="🔊 ĐỌC LẠI";let q=shuffleDisplayedAnswers(DATA[questionOrder[n]]);
  $("progress").textContent=`CÂU ${n+1} / 60`; $("source").textContent=q[0]+" · "+q[1];
 
  $("question").textContent=q[2];$("answers").innerHTML="";
