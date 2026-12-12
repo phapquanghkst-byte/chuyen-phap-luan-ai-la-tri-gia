@@ -791,7 +791,7 @@ $("saveRecord").onclick=()=>{
 $("continueMilestone").onclick=()=>{
  stopVictoryMusic();$("milestone").classList.add("hidden");
  if(n===59){finishJourney();return}
- n++;render();
+ n++;meditationMode=false;render();
 };
 $("stopMilestone").onclick=()=>{
  stopVictoryMusic();$("milestone").classList.add("hidden");$("play").classList.add("hidden");$("finish").classList.remove("hidden");
@@ -806,7 +806,7 @@ function help(kind){
   used.i=true;$("meditation").disabled=true;
   if(n<30){
    meditationMode=true;stop();clock();
-   box.textContent="🧘 Nhập định: Thời gian đếm ngược đã dừng vĩnh viễn cho phần còn lại của lượt chơi. Thầy có thể thong thả suy xét và chọn đáp án.";
+   box.textContent="🧘 Nhập định: Đồng hồ đã tạm dừng cho riêng câu hỏi này. Khi sang câu tiếp theo, đồng hồ sẽ chạy lại bình thường. Thầy cứ thong thả suy xét và chọn đáp án nhé.";
   }else{
    seconds+=120;clock();
    box.textContent="🧘 Nhập định: Đã cộng thêm 2 phút vào thời gian còn lại của câu hỏi này.";
