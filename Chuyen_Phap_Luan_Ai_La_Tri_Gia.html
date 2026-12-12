@@ -227,7 +227,7 @@ document.addEventListener("touchend",e=>{
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></head><body><main><section class="board">
 <header><button id="meritBadge" class="merit-badge" type="button" aria-label="Dùng 100 điểm công đức để loại bỏ một phương án sai" title="Nhấn để đổi 100 điểm công đức lấy quyền loại bỏ một phương án sai">🌟 CÔNG ĐỨC: <b id="meritPoints">0</b><small>NHẤN ĐỂ LOẠI 1 ĐÁP ÁN SAI · 100 ĐIỂM</small></button><h2>AI LÀ TRÍ GIẢ</h2></header>
-<div class="music-row"><button class="help" id="musicMode" type="button">♫ BẬT NHẠC: THIỀN NHẸ</button><button class="help" id="chooseMusicFile" type="button">＋ NHẠC CỦA TÔI</button><input id="musicFileInput" type="file" accept="audio/mpeg,audio/mp3,audio/*" hidden><audio id="customMusicPlayer" controls preload="metadata" class="hidden" style="width:100%;margin-top:6px"></audio><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
+<div class="music-row"><button class="help" id="musicMode" type="button">♫ BẬT NHẠC: THIỀN NHẸ</button><span id="musicStatus" class="sub">Nhạc nền đang tắt · Có thể bật khi muốn</span></div>
 <div class="line"></div>
 <div class="top"><div><b id="progress">SẴN SÀNG</b><div class="sub" id="source">5 BỘ KINH NIKĀYA</div></div><div class="timer ornament"><span id="clock">60</span><small>GIÂY</small></div></div>
 <div class="bar"><i id="bar"></i></div>
