@@ -683,7 +683,7 @@ function answer(choice){
  $("result").innerHTML = ok
    ? '<b style="color:#78e2a0">🎉 CHÍNH XÁC!</b><p>' + escapeHTML(q[8]) + '</p>'
    : '<b style="color:#ff9999">' + (choice===null ? "⏰ HẾT GIỜ!" : "RẤT TIẾC, CHƯA CHÍNH XÁC!") + '</b><p>Đáp án đúng: ' + q[7] + '. ' + escapeHTML(q[3+correct]) + '</p><p>' + escapeHTML(q[8]) + '</p>' + memeHtml;
- if(!ok){stopVictoryMusic();$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";return}
+ if(!ok){stopVictoryMusic();setTimeout(()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";},3000);return}
  if((n+1)%10===0){
   stopQuestionSpeech();
   const m=(n+1)/10,ranks=["Cư sĩ","Xuất gia","Sa-di","Đại đức","Thượng trí thức","Pháp vương tử"],rank=ranks[m-1];
