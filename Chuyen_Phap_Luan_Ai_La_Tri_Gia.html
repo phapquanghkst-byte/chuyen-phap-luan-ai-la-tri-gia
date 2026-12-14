@@ -825,7 +825,7 @@ function shuffleQuestions(){
     questionOrder.push(...stage);
   });
 }
-let n=0,seconds=60,timer=null,locked=false,selected=null,meditationMode=false,used={f:false,a:false,m:false,h:false,i:false,b:false,s:false},score=0,meritPoints=0, pendingMeritPoints=0;
+let n=0,seconds=60,timer=null,locked=false,selected=null,meditationMode=false,used={f:false,a:false,m:false,h:false,i:false,b:false,s:false},score=0,meritPoints=0,pendingMeritPoints=0,wrongAnswerContinue=null;
 const prizes=[
  ["CƯ SĨ","10 câu","Nhận biết"],
  ["XUẤT GIA","10 câu","Thông hiểu"],
@@ -891,7 +891,7 @@ function shuffleDisplayedAnswers(q){
  return updated;
 }
 function render(){
- locked=false;selected=null;readAgainCount=0;$("readAgain").textContent="🔊 ĐỌC LẠI";let q=shuffleDisplayedAnswers(DATA[questionOrder[n]]);
+ wrongAnswerContinue=null;locked=false;selected=null;readAgainCount=0;$("readAgain").textContent="🔊 ĐỌC LẠI";let q=shuffleDisplayedAnswers(DATA[questionOrder[n]]);
  $("progress").textContent=`CÂU ${n+1} / 60`; $("source").textContent=q[0]+" · "+q[1];
 
  $("question").textContent=q[2];$("answers").innerHTML="";
@@ -1084,7 +1084,7 @@ function answer(choice){
    : '<p>' + escapeHTML(q[8]) + '</p>';
  $("result").innerHTML = "";
  setTimeout(()=>{$("result").innerHTML=resultHeading+resultBody;},4000);
- if(!ok){stopVictoryMusic();setTimeout(()=>{const correctButton=document.querySelectorAll(".ans")[correct];if(correctButton)correctButton.classList.add("good","reveal-now");},4000);const finishWrongAnswer=()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";};speakWrongAnswer(q,q[7],q[3+correct],finishWrongAnswer);return}
+ if(!ok){stopVictoryMusic();setTimeout(()=>{const correctButton=document.querySelectorAll(".ans")[correct];if(correctButton)correctButton.classList.add("good","reveal-now");},4000);const finishWrongAnswer=()=>{wrongAnswerContinue=()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";};$("nextQuestion").textContent="TIẾP TỤC ▶";$("clock").hidden=true;$("clockLabel").hidden=true;$("nextQuestion").classList.remove("hidden");};speakWrongAnswer(q,q[7],q[3+correct],finishWrongAnswer);return}
  if((n+1)%10===0){
   stopQuestionSpeech();
   setTimeout(()=>{
@@ -1469,7 +1469,7 @@ $("start").onclick=async()=>{
   return;
  }
  $("adminPasswordGate").classList.add("hidden");$("questionAdmin").classList.add("hidden");$("gameTitle").hidden=true;$("musicMode").classList.add("hidden");$("meritBadge").hidden=false;shownThisRun.clear();readAgainCount=0;readAgainBonusAwarded=false;pauseSpeechPressCount=0;pauseSpeechPenaltyApplied=false;$("readAgain").textContent="🔊 ĐỌC LẠI (0/5)";if(!musicOn){musicStyleIndex=0;startMeditationMusic();}n=0;score=0;meritPoints=0;readAgainCount=0;readAgainBonusAwarded=false;$("readAgain").textContent="🔊 ĐỌC LẠI (0/5)";pendingMeritPoints=0;updateMeritPoints();meditationMode=false;used={f:false,a:false,m:false,h:false,i:false,b:false};$("welcome").classList.add("hidden");$("play").classList.remove("hidden");render();$("musicMode").hidden=true;$("musicMode").classList.add("hidden")};
-$("nextQuestion").onclick=()=>{if(!locked)return;$("nextQuestion").classList.add("hidden");if(n===59){finishJourney();return;}n++;meditationMode=false;render();};
+$("nextQuestion").onclick=()=>{if(!locked)return;$("nextQuestion").classList.add("hidden");if(wrongAnswerContinue){const continueToFinish=wrongAnswerContinue;wrongAnswerContinue=null;continueToFinish();return;}if(n===59){finishJourney();return;}n++;meditationMode=false;render();};
 $("fifty").onclick=()=>help("f");$("aud").onclick=()=>help("a");$("monk").onclick=()=>help("m");$("swapQuestion").onclick=()=>help("h");$("meditation").onclick=()=>help("i");$("lettingGo").onclick=()=>help("b");
 $("restart").onclick=()=>{$("gameTitle").hidden=false;$("musicMode").hidden=false;$("musicMode").classList.remove("hidden");$("meritBadge").hidden=true;$("saveRecord").disabled=false;$("recordName").value="";$("recordFeedback").textContent="";stop();stopQuestionSpeech();stopVictoryMusic();$("milestone").classList.add("hidden");readAgainCount=0;readAgainBonusAwarded=false;pauseSpeechPressCount=0;pauseSpeechPenaltyApplied=false;$("readAgain").textContent="🔊 ĐỌC LẠI (0/5)";n=0;score=0;meritPoints=0;pendingMeritPoints=0;updateMeritPoints();seconds=60;meditationMode=false;used={f:false,a:false,m:false,h:false,i:false,b:false,s:true};$("finish").classList.add("hidden");$("milestone").classList.add("hidden");$("welcome").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="SẴN SÀNG";clock();drawMiles()};
 if(hallOfFameUnlocked())$("openHallOfFame").classList.remove("hidden");
