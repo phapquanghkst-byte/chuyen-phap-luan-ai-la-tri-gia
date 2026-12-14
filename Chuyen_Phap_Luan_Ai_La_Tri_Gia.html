@@ -380,6 +380,16 @@ async function saveCustomQuestions(){
 }
 Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<600)DATA[index]=questionOverrides[k];});
 const MIGRATION_KEY="chuyenPhapLuan_move70RecognizeToUyBac_v1";
+const duplicateQuestionIndexes=new Set();
+function normalizeDuplicatePart(value){
+ return String(value??"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"");
+}
+function duplicateQuestionKey(q){
+ const options=(q.slice(3,7)||[]).map(normalizeDuplicatePart).sort();
+ const correctIndex=["A","B","C","D"].indexOf(String(q[7]||"").trim().toUpperCase());
+ const correct=correctIndex>=0?normalizeDuplicatePart(q[3+correctIndex]):"";
+ return [normalizeDuplicatePart(q[2]),options.join("|"),correct].join("::");
+}
 const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
  try{
   const storedQuestions=await loadCustomQuestionsFromDB();
@@ -417,7 +427,14 @@ const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
       localStorage.setItem(MIGRATION_WISDOM_KEY,"done");
     }
   }
-  return DATA.length;
+  // Loại câu trùng trên toàn bộ ngân hàng; giữ lại bản xuất hiện đầu tiên.
+  const firstQuestionByKey=new Map();
+  DATA.forEach((q,index)=>{
+    const key=duplicateQuestionKey(q);
+    if(firstQuestionByKey.has(key))duplicateQuestionIndexes.add(index);
+    else firstQuestionByKey.set(key,index);
+  });
+  return DATA.length-duplicateQuestionIndexes.size;
 });
 function saveCustomQuestions(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customQuestions));}
 function saveQuestionOverrides(){localStorage.setItem(OVERRIDE_KEY,JSON.stringify(questionOverrides));}
@@ -451,6 +468,7 @@ function refreshCustomQuestionList(){
   const groups=new Map(order.map(level=>[level,[]]));
   const other=[];
   DATA.forEach((q,i)=>{
+    if(duplicateQuestionIndexes.has(i))return;
     const hay=[q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[8],q[9],q[10],q[11],q[12]].join(" ").toLocaleLowerCase("vi");
     if(query&&!hay.includes(query))return;
     if(topicFilter&&(q[10]||"")!==topicFilter)return;
@@ -460,7 +478,7 @@ function refreshCustomQuestionList(){
     if(groups.has(q[1]))groups.get(q[1]).push(entry);else other.push(entry);
   });
   const matches=order.reduce((sum,level)=>sum+groups.get(level).length,0)+other.length;
-  $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length} câu · Đang hiển thị ${matches} kết quả trong 6 thư mục theo cấp độ.`;
+  $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length-duplicateQuestionIndexes.size} câu duy nhất · Đã ẩn ${duplicateQuestionIndexes.size} câu trùng · Đang hiển thị ${matches} kết quả trong 6 thư mục theo cấp độ.`;
   const list=$("customQuestionList");
   const openFolders=new Set([...list.querySelectorAll(".question-level-folder")].filter(folder=>folder.querySelector(".question-level-folder-content")&&!folder.querySelector(".question-level-folder-content").hidden).map(folder=>folder.querySelector(".question-level-folder-toggle span:nth-child(2)")?.textContent).filter(Boolean));
   list.innerHTML="";
@@ -468,6 +486,7 @@ function refreshCustomQuestionList(){
   const questionLevelIndex=new Map();
   const questionNumberByIndex=new Map();
   DATA.forEach((q,i)=>{
+    if(duplicateQuestionIndexes.has(i))return;
     const level=q[1]||"Chưa phân loại";
     const next=(questionLevelIndex.get(level)||0)+1;
     questionLevelIndex.set(level,next);
@@ -704,6 +723,7 @@ function shuffleQuestions(){
     plan.forEach(([level,count])=>{
       const candidates=[];
       DATA.forEach((q,i)=>{
+        if(duplicateQuestionIndexes.has(i))return;
         const difficulty=q[1];
         const fingerprint=fingerprintQuestion(q);
         if(difficulty===level&&!usedIndexes.has(i)&&!seenQuestionFingerprints.has(fingerprint)){
