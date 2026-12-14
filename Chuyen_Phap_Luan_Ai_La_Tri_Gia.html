@@ -272,6 +272,8 @@ document.addEventListener("touchend",e=>{
 <section id="questionAdmin" class="question-admin hidden" aria-label="Quản lý ngân hàng câu hỏi">
   <h3 class="gold">QUẢN LÝ CÂU HỎI</h3>
   <p class="sub">Câu hỏi bạn thêm sẽ được lưu trên thiết bị này và có thể xuất hiện ngẫu nhiên trong các lượt chơi.</p>
+  <button class="help" id="toggleAddQuestionForm" type="button" aria-expanded="false" aria-controls="addQuestionForm" style="width:100%;margin:10px 0;padding:11px;font-weight:700">＋ THÊM CÂU HỎI</button>
+  <div id="addQuestionForm" hidden>
   <label>Chủ đề<input id="newCategory" maxlength="80" placeholder="Ví dụ: Tứ diệu đế"></label>
   <label>Mức độ<select id="newDifficulty"><option>Nhận biết</option><option>Thông hiểu</option><option>Phân tích</option><option>Vận dụng</option><option>Uyên bác</option><option>Trí giả</option></select></label>
   <label>Nội dung câu hỏi<textarea id="newQuestion" rows="3" maxlength="600" placeholder="Nhập nội dung câu hỏi..."></textarea></label>
@@ -286,6 +288,7 @@ document.addEventListener("touchend",e=>{
   <label>Người biên soạn<input id="newCompiler" maxlength="100" placeholder="Tên hoặc pháp danh người biên soạn"></label>
   <label>Nguồn tham khảo (không bắt buộc)<input id="newSource" maxlength="500" placeholder="Tên kinh, bài kinh hoặc đường dẫn"></label>
   <div class="admin-actions"><button class="btn" id="saveQuestion" type="button">LƯU CÂU HỎI</button><button class="help hidden" id="cancelEditQuestion" type="button">HỦY SỬA</button><button class="help" id="closeQuestionAdmin" type="button">ĐÓNG</button></div>
+  </div>
   <div id="customQuestionCount" class="sub"></div>
   <div class="bulk-question-import" style="margin:14px 0;padding:12px;border:1px solid #c9a96b;border-radius:10px;background:#fff4d8">
     <h3 style="color:#76551d">📚 NHẬP CÂU HỎI HÀNG LOẠT</h3>
@@ -542,6 +545,7 @@ function returnToQuestionPosition(index){
 }
 function editQuestionAt(index){
   const q=DATA[index];if(!q)return;editingQuestionIndex=index;
+  $("addQuestionForm").hidden=false;$("toggleAddQuestionForm").textContent="▾ ĐÓNG BIỂU MẪU";$("toggleAddQuestionForm").setAttribute("aria-expanded","true");
   $("newCategory").value=q[0];$("newDifficulty").value=q[1];$("newQuestion").value=q[2];
   $("newA").value=q[3];$("newB").value=q[4];$("newC").value=q[5];$("newD").value=q[6];
   $("newCorrect").value=q[7];$("newExplanation").value=q[8];$("newSource").value=q[9]||"";$("newTopic").value=q[10]||"";$("newCollection").value=q[11]||"";$("newCompiler").value=q[12]||"";
@@ -568,6 +572,7 @@ $("unlockQuestionAdmin").onclick=()=>{
 $("adminPasswordInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("unlockQuestionAdmin").click();});
 $("cancelAdminPassword").onclick=()=>{$("adminPasswordGate").classList.add("hidden");$("adminPasswordInput").value="";};
 $("closeQuestionAdmin").onclick=()=>$("questionAdmin").classList.add("hidden");
+$("toggleAddQuestionForm").onclick=()=>{const opening=$("addQuestionForm").hidden;$("addQuestionForm").hidden=!opening;$("toggleAddQuestionForm").textContent=opening?"▾ ĐÓNG BIỂU MẪU":"＋ THÊM CÂU HỎI";$("toggleAddQuestionForm").setAttribute("aria-expanded",String(opening));if(opening)$("newCategory").focus();};
 $("questionSearch").oninput=refreshCustomQuestionList;
 ["filterQuestionTopic","filterQuestionCollection","filterQuestionCompiler"].forEach(id=>$(id).onchange=refreshCustomQuestionList);
 $("saveQuestion").onclick=()=>{
@@ -578,14 +583,14 @@ $("saveQuestion").onclick=()=>{
     const index=editingQuestionIndex;DATA[index]=q;
     if(index<1100){questionOverrides[index]=q;saveQuestionOverrides();}
     else{customQuestions[index-1100]=q;saveCustomQuestions();}
-    clearQuestionForm();refreshCustomQuestionList();returnToQuestionPosition(index);
+    clearQuestionForm();refreshCustomQuestionList();$("addQuestionForm").hidden=true;$("toggleAddQuestionForm").textContent="＋ THÊM CÂU HỎI";$("toggleAddQuestionForm").setAttribute("aria-expanded","false");returnToQuestionPosition(index);
     alert("Đã cập nhật câu hỏi thành công trên thiết bị này.");
   }else{
-    customQuestions.push(q);DATA.push(q);saveCustomQuestions();clearQuestionForm();refreshCustomQuestionList();
+    customQuestions.push(q);DATA.push(q);saveCustomQuestions();clearQuestionForm();$("addQuestionForm").hidden=true;$("toggleAddQuestionForm").textContent="＋ THÊM CÂU HỎI";$("toggleAddQuestionForm").setAttribute("aria-expanded","false");refreshCustomQuestionList();
     alert("Đã lưu câu hỏi. Câu hỏi sẽ được đưa vào lượt chơi ngẫu nhiên tiếp theo.");
   }
 };
-$("cancelEditQuestion").onclick=()=>{const index=editingQuestionIndex;clearQuestionForm();if(index!==null)returnToQuestionPosition(index);};
+$("cancelEditQuestion").onclick=()=>{const index=editingQuestionIndex;clearQuestionForm();$("addQuestionForm").hidden=true;$("toggleAddQuestionForm").textContent="＋ THÊM CÂU HỎI";$("toggleAddQuestionForm").setAttribute("aria-expanded","false");if(index!==null)returnToQuestionPosition(index);};
 
 let pendingBulkQuestions=[];
 const QUESTION_LEVELS=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];
