@@ -384,6 +384,8 @@ const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
   else if(customQuestions.length)await saveCustomQuestions();
  }catch(error){console.warn("Không thể mở kho IndexedDB; đang dùng dữ liệu dự phòng trên thiết bị.",error);}
  Object.keys(questionOverrides).forEach(k=>{const index=Number(k);if(Number.isInteger(index)&&index>=0&&index<DATA.length)DATA[index]=questionOverrides[k];});
+ const deletedQuestionKeys=new Set(JSON.parse(localStorage.getItem("chuyenPhapLuan_deletedQuestionKeys_v1")||"[]"));
+ for(let i=DATA.length-1;i>=0;i--){if(deletedQuestionKeys.has(JSON.stringify(DATA[i])))DATA.splice(i,1);}
  DATA.push(...customQuestions);
   if(localStorage.getItem(MIGRATION_KEY)!=="done"){
     const targets=[];
@@ -417,6 +419,22 @@ const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
 function saveCustomQuestions(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customQuestions));}
 function saveQuestionOverrides(){localStorage.setItem(OVERRIDE_KEY,JSON.stringify(questionOverrides));}
 let editingQuestionIndex=null;
+function deleteQuestionAt(index){
+ const q=DATA[index];if(!q)return;
+ if(!confirm("Bạn có chắc muốn xóa câu hỏi này khỏi ngân hàng? Thao tác này không thể tự hoàn tác."))return;
+ const signature=JSON.stringify(q);
+ const customIndex=customQuestions.findIndex(item=>JSON.stringify(item)===signature);
+ if(customIndex>=0){customQuestions.splice(customIndex,1);saveCustomQuestions();}
+ else{
+  let deleted=[];try{deleted=JSON.parse(localStorage.getItem("chuyenPhapLuan_deletedQuestionKeys_v1")||"[]");}catch(error){}
+  if(!deleted.includes(signature))deleted.push(signature);
+  localStorage.setItem("chuyenPhapLuan_deletedQuestionKeys_v1",JSON.stringify(deleted));
+ }
+ DATA.splice(index,1);
+ if(editingQuestionIndex===index)clearQuestionForm();
+ else if(Number.isInteger(editingQuestionIndex)&&editingQuestionIndex>index)editingQuestionIndex--;
+ refreshCustomQuestionList();
+}
 function refreshCustomQuestionList(){
   const query=($("questionSearch").value||"").trim().toLocaleLowerCase("vi");
   const filterDefinitions=[["filterQuestionTopic",10,"Tất cả chủ đề"],["filterQuestionCollection",11,"Tất cả bộ kinh / tư liệu"],["filterQuestionCompiler",12,"Tất cả người biên soạn"]];
@@ -459,11 +477,9 @@ function refreshCustomQuestionList(){
     const actions=document.createElement("div");actions.className="custom-question-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="Sửa";edit.className="edit-question";
     edit.onclick=()=>editQuestionAt(i);actions.append(edit);
-    if(i>=1100){
-      const del=document.createElement("button");del.type="button";del.textContent="Xóa";del.className="delete-question";
-      del.onclick=()=>{if(!confirm("Bạn có chắc muốn xóa câu hỏi bổ sung này?"))return;const ci=i-1100;customQuestions.splice(ci,1);DATA.splice(i,1);saveCustomQuestions();refreshCustomQuestionList();if(editingQuestionIndex===i)clearQuestionForm();};
-      actions.append(del);
-    }
+    const del=document.createElement("button");del.type="button";del.textContent="Xóa";del.className="delete-question";
+    del.onclick=()=>deleteQuestionAt(i);
+    actions.append(del);
     item.append(title,details,actions);container.appendChild(item);
   }
   order.forEach((level,index)=>{
