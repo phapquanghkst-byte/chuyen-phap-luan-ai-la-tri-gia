@@ -827,7 +827,7 @@ $("exportQuestions").onclick=()=>{
 QUESTION_BANK_READY.then(()=>refreshCustomQuestionList()).catch(err=>console.error("Không nạp được ngân hàng câu hỏi:",err));
 function shuffleQuestions(){
   rebuildDuplicateQuestionIndexes();
-  // Mỗi cột mốc lấy đúng 10 câu từ thư mục tương ứng, không trộn cấp độ và không thay thế.
+  // Mỗi cột mốc lấy 10 câu đúng cấp độ; ưu tiên 10 chủ đề khác nhau trong cùng mốc.
   const stages=[
     [["Nhận biết",10]],
     [["Thông hiểu",10]],
@@ -837,31 +837,49 @@ function shuffleQuestions(){
     [["Trí giả",10]]
   ];
   const usedIndexes=new Set();
-  // Không lọc fingerprint lần thứ hai ở bước rút câu.
-  // Bộ lọc trùng toàn ngân hàng đã xử lý ở rebuildDuplicateQuestionIndexes();
-  // usedIndexes bảo đảm một câu không xuất hiện hai lần trong cùng lượt.
   questionOrder=[];
+  const shuffleList=list=>{
+    for(let i=list.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [list[i],list[j]]=[list[j],list[i]];
+    }
+    return list;
+  };
   stages.forEach(plan=>{
     const stage=[];
     plan.forEach(([level,count])=>{
       const candidates=[];
       DATA.forEach((q,i)=>{
-        if(duplicateQuestionIndexes.has(i))return;
-        const difficulty=q[1];
-        if(difficulty===level&&!usedIndexes.has(i)){
-          candidates.push(i);
+        if(duplicateQuestionIndexes.has(i)||usedIndexes.has(i))return;
+        if(q[1]===level)candidates.push(i);
+      });
+      shuffleList(candidates);
+      // Gom câu theo chủ đề; mỗi chủ đề chỉ đóng góp một câu trong lượt chọn đầu tiên.
+      const topicGroups=new Map();
+      candidates.forEach(i=>{
+        const q=DATA[i];
+        const topic=normalizeDuplicatePart(q[10]||q[0]||q[11]||"Chủ đề khác")||"chu de khac";
+        if(!topicGroups.has(topic))topicGroups.set(topic,[]);
+        topicGroups.get(topic).push(i);
+      });
+      const topicKeys=shuffleList([...topicGroups.keys()]);
+      const chosen=[];
+      topicKeys.forEach(topic=>{
+        if(chosen.length<count){
+          const group=topicGroups.get(topic);
+          chosen.push(group.shift());
         }
       });
-      for(let i=candidates.length-1;i>0;i--){
-        const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];
+      // Nếu ngân hàng của cấp độ có ít chủ đề hơn số câu cần lấy, mới lấy thêm câu
+      // từ các chủ đề đã dùng; tuyệt đối không lặp lại cùng một câu trong lượt.
+      if(chosen.length<count){
+        const remaining=shuffleList([...topicGroups.values()].flat());
+        chosen.push(...remaining.slice(0,count-chosen.length));
       }
-      const chosen=candidates.slice(0,count);
       chosen.forEach(i=>usedIndexes.add(i));
       stage.push(...chosen);
     });
-    for(let i=stage.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));[stage[i],stage[j]]=[stage[j],stage[i]];
-    }
+    shuffleList(stage);
     questionOrder.push(...stage);
   });
 }
