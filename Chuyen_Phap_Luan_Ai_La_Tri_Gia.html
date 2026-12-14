@@ -354,6 +354,19 @@ const EXTRA_DATA_READY=(async()=>{
   }catch(middleError){
     console.warn("Chưa nạp được tệp question-bank-trung-bo.json; các ngân hàng hiện có vẫn được giữ nguyên.",middleError);
   }
+  // Nạp trọn bộ 423 câu Kinh Pháp Cú, giữ riêng trong ngân hàng.
+  try{
+    const dhammaResponse=await fetch("./question-bank-phap-cu.json?v=1");
+    if(!dhammaResponse.ok)throw new Error("HTTP "+dhammaResponse.status);
+    const dhammaBank=await dhammaResponse.json();
+    if(!Array.isArray(dhammaBank)||dhammaBank.length!==423)throw new Error("Ngân hàng Pháp Cú không đủ 423 câu hoặc sai định dạng.");
+    const dhammaOriginalStart=2665;
+    DATA.push(...dhammaBank);
+    questionDataOriginalIndexMap.push(...dhammaBank.map((_,i)=>dhammaOriginalStart+i));
+    console.info("Đã nạp ngân hàng Kinh Pháp Cú:",dhammaBank.length,"câu.");
+  }catch(dhammaError){
+    console.warn("Chưa nạp được tệp question-bank-phap-cu.json; các ngân hàng hiện có vẫn được giữ nguyên.",dhammaError);
+  }
   return DATA.length;
 })();
 
@@ -417,9 +430,9 @@ function rebuildDuplicateQuestionIndexes(){
  DATA.forEach((q,index)=>{
   // Giữ nguyên toàn bộ 1.565 câu nhập từ ngân hàng Kinh Trung Bộ.
   // Không đưa các câu này vào bộ lọc trùng lặp chung.
-  const isTrungBoBank=String(q[9]||"").includes("Trung Bộ") ||
-    /^MN\\s*\\d+\\s*[–-]/i.test(String(q[10]||q[0]||""));
-  if(isTrungBoBank)return;
+  const sourceText=String(q[9]||"")+" "+String(q[10]||"");
+  const isImportedCanonicalBank=sourceText.includes("Trung Bộ") || sourceText.includes("Ngân hàng Kinh Pháp Cú");
+  if(isImportedCanonicalBank)return;
   const key=duplicateQuestionKey(q);
   if(firstQuestionByKey.has(key))duplicateQuestionIndexes.add(index);
   else firstQuestionByKey.set(key,index);
