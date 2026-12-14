@@ -341,6 +341,19 @@ const EXTRA_DATA_READY=(async()=>{
   const additional=JSON.parse(await new Response(stream).text());
   DATA.push(...additional);
   questionDataOriginalIndexMap.push(...additional.map((_,i)=>600+i));
+  // Nạp ngân hàng Kinh Trung Bộ nếu tệp JSON đã được đặt cạnh HTML trên GitHub Pages.
+  try{
+    const middleResponse=await fetch("./question-bank-trung-bo.json?v=1");
+    if(!middleResponse.ok)throw new Error("HTTP "+middleResponse.status);
+    const middleBank=await middleResponse.json();
+    if(!Array.isArray(middleBank))throw new Error("Dữ liệu Kinh Trung Bộ không đúng định dạng.");
+    const middleOriginalStart=1100;
+    DATA.push(...middleBank);
+    questionDataOriginalIndexMap.push(...middleBank.map((_,i)=>middleOriginalStart+i));
+    console.info("Đã nạp ngân hàng Kinh Trung Bộ:",middleBank.length,"câu.");
+  }catch(middleError){
+    console.warn("Chưa nạp được tệp question-bank-trung-bo.json; các ngân hàng hiện có vẫn được giữ nguyên.",middleError);
+  }
   return DATA.length;
 })();
 
