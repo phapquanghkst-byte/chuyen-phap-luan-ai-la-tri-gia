@@ -1098,7 +1098,8 @@ function answer(choice){
   return;
  }
  setTimeout(()=>speakLanhThay(),3000);
- setTimeout(()=>{$("nextQuestion").textContent=n===59?"XEM KẾT QUẢ ▶":"TIẾP THEO ▶";$("clock").hidden=true;$("clockLabel").hidden=true;$("nextQuestion").classList.remove("hidden");},4000);
+ // Trả lời đúng: giữ phần giải thích hiển thị, sau đó tự động sang câu kế tiếp như luồng cũ.
+ setTimeout(()=>{n++;meditationMode=false;render();},7000);
 }
 const milestoneThemes=[
  {backdrop:"rgba(4,28,20,.88)",card:"linear-gradient(145deg,#e5f7e9,#a9d9b5)",border:"#36845a",title:"#17633f",text:"#173d2b",accent:"linear-gradient(135deg,#17633f,#0b422d)",button:"linear-gradient(135deg,#36845a,#17633f)",buttonText:"#ffffff",secondary:"#245b43"},
