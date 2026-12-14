@@ -539,6 +539,8 @@ function deleteQuestionAt(index){
  if(editingQuestionIndex===index)clearQuestionForm();
  else if(Number.isInteger(editingQuestionIndex)&&editingQuestionIndex>index)editingQuestionIndex--;
  refreshCustomQuestionList();
+ // Sau khi xóa, đưa màn hình về câu kế tiếp ở đúng vị trí cũ (hoặc câu cuối nếu vừa xóa câu cuối).
+ if(DATA.length)returnToQuestionPosition(Math.min(index,DATA.length-1));
 }
 function refreshCustomQuestionList(){
   rebuildDuplicateQuestionIndexes();
@@ -646,7 +648,22 @@ function returnToQuestionPosition(index){
   if(!Number.isInteger(index)||index<0)return;
   requestAnimationFrame(()=>{
     const item=document.querySelector('.custom-question-item[data-question-index="' + index + '"]');
-    if(item)item.scrollIntoView({behavior:"smooth",block:"center"});
+    if(!item)return;
+    const folder=item.closest(".question-level-folder");
+    if(folder){
+      const contents=folder.querySelector(".question-level-folder-content");
+      const toggle=folder.querySelector(".question-level-folder-toggle");
+      if(contents&&contents.hidden){
+        contents.hidden=false;
+        if(toggle){
+          toggle.setAttribute("aria-expanded","true");
+          const spans=toggle.querySelectorAll("span");
+          if(spans[0])spans[0].textContent="📂";
+          if(spans[3])spans[3].textContent="▾";
+        }
+      }
+    }
+    item.scrollIntoView({behavior:"smooth",block:"center"});
   });
 }
 function editQuestionAt(index){
