@@ -459,7 +459,9 @@ function refreshCustomQuestionList(){
   });
   const matches=order.reduce((sum,level)=>sum+groups.get(level).length,0)+other.length;
   $("customQuestionCount").textContent=`Ngân hàng: ${DATA.length} câu · Đang hiển thị ${matches} kết quả trong 6 thư mục theo cấp độ.`;
-  const list=$("customQuestionList");list.innerHTML="";
+  const list=$("customQuestionList");
+  const openFolders=new Set([...list.querySelectorAll(".question-level-folder")].filter(folder=>folder.querySelector(".question-level-folder-content")&&!folder.querySelector(".question-level-folder-content").hidden).map(folder=>folder.querySelector(".question-level-folder-toggle span:nth-child(2)")?.textContent).filter(Boolean));
+  list.innerHTML="";
   // Đánh số độc lập trong từng thư mục cấp độ (6 mục câu hỏi).
   const questionLevelIndex=new Map();
   const questionNumberByIndex=new Map();
@@ -496,7 +498,9 @@ function refreshCustomQuestionList(){
     const count=document.createElement("span");count.textContent=`${entries.length} câu hỏi`;count.style.cssText="margin-left:auto;font-weight:500;font-size:12px;color:#76664a";
     const arrow=document.createElement("span");arrow.textContent="▸";
     toggle.append(icon,label,count,arrow);
-    const contents=document.createElement("div");contents.className="question-level-folder-content";contents.hidden=true;
+    const contents=document.createElement("div");contents.className="question-level-folder-content";
+    const keepOpen=openFolders.has(level);contents.hidden=!keepOpen;
+    toggle.setAttribute("aria-expanded",String(keepOpen));icon.textContent=keepOpen?"📂":"📁";arrow.textContent=keepOpen?"▾":"▸";
     contents.style.cssText="padding:6px 10px 10px";
     toggle.onclick=()=>{
       const opening=contents.hidden;contents.hidden=!opening;
