@@ -658,7 +658,7 @@ function shuffleQuestions(){
   ];
   const usedIndexes=new Set();
   const seenQuestionFingerprints=new Set();
-  const normalizeQuestionPart=value=>String(value||"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"");
+  const normalizeQuestionPart=value=>String(value||"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"");
   const fingerprintQuestion=q=>{
     const options=(q.slice(3,7)||[]).map(normalizeQuestionPart).sort().join("|");
     const correctIndex=["A","B","C","D"].indexOf(String(q[7]||"").trim().toUpperCase());
