@@ -411,6 +411,16 @@ function rebuildDuplicateQuestionIndexes(){
   if(firstQuestionByKey.has(key))duplicateQuestionIndexes.add(index);
   else firstQuestionByKey.set(key,index);
  });
+ // Mỗi chủ đề chỉ giữ một câu trong từng cấp độ; giữ câu xuất hiện đầu tiên.
+ const firstQuestionByTopicAndLevel=new Map();
+ DATA.forEach((q,index)=>{
+  const level=normalizeDuplicatePart(q[1]||"");
+  const topic=normalizeDuplicatePart(q[10]||q[0]||"");
+  if(!level||!topic)return;
+  const key=level+"::"+topic;
+  if(firstQuestionByTopicAndLevel.has(key))duplicateQuestionIndexes.add(index);
+  else firstQuestionByTopicAndLevel.set(key,index);
+ });
  // Rà soát riêng thư mục Phân tích để bắt các câu cùng câu hỏi gốc,
  // dù lời dẫn hoặc cách đảo vị trí đáp án có khác nhau.
  const analysisFirstByKey=new Map();
