@@ -780,9 +780,18 @@ $("importBulkQuestions").onclick=async()=>{
  }
 };
 $("exportQuestions").onclick=()=>{
-  const backup={customQuestions,questionOverrides};
+  let deletedQuestionKeys=[];
+  try{deletedQuestionKeys=JSON.parse(localStorage.getItem("chuyenPhapLuan_deletedQuestionKeys_v1")||"[]");if(!Array.isArray(deletedQuestionKeys))deletedQuestionKeys=[];}catch(error){deletedQuestionKeys=[];}
+  const backup={
+    format:"chuyen-phap-luan-question-backup",
+    version:2,
+    exportedAt:new Date().toISOString(),
+    customQuestions,
+    questionOverrides,
+    deletedQuestionKeys
+  };
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sao-luu-ngan-hang-chuyen-phap-luan.json";a.click();URL.revokeObjectURL(url);
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="sao-luu-ngan-hang-chuyen-phap-luan.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 QUESTION_BANK_READY.then(()=>refreshCustomQuestionList()).catch(err=>console.error("Không nạp được ngân hàng câu hỏi:",err));
 function shuffleQuestions(){
