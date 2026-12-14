@@ -471,7 +471,7 @@ function refreshCustomQuestionList(){
     questionNumberByIndex.set(i,next);
   });
   function renderQuestion({q,i},container){
-    const item=document.createElement("div");item.className="custom-question-item";
+    const item=document.createElement("div");item.className="custom-question-item";item.dataset.questionIndex=String(i);
     const title=document.createElement("b");title.textContent=`Câu hỏi ${questionNumberByIndex.get(i)||1} · [${q[0]} · ${q[1]}] ${q[2]}`;
     const details=document.createElement("div");details.style.cssText="margin-top:5px;color:#756343;font-size:11px;line-height:1.5";
     details.textContent=["Bộ kinh: "+(q[11]||"Chưa phân loại"),"Chủ đề: "+(q[10]||q[0]||"Chưa phân loại"),"Biên soạn: "+(q[12]||"Chưa ghi")].join(" · ");
@@ -533,6 +533,13 @@ function clearQuestionForm(){
   editingQuestionIndex=null;$("saveQuestion").textContent="LƯU CÂU HỎI";
   if($("cancelEditQuestion"))$("cancelEditQuestion").classList.add("hidden");
 }
+function returnToQuestionPosition(index){
+  if(!Number.isInteger(index)||index<0)return;
+  requestAnimationFrame(()=>{
+    const item=document.querySelector('.custom-question-item[data-question-index="' + index + '"]');
+    if(item)item.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+}
 function editQuestionAt(index){
   const q=DATA[index];if(!q)return;editingQuestionIndex=index;
   $("newCategory").value=q[0];$("newDifficulty").value=q[1];$("newQuestion").value=q[2];
@@ -571,14 +578,14 @@ $("saveQuestion").onclick=()=>{
     const index=editingQuestionIndex;DATA[index]=q;
     if(index<1100){questionOverrides[index]=q;saveQuestionOverrides();}
     else{customQuestions[index-1100]=q;saveCustomQuestions();}
-    clearQuestionForm();refreshCustomQuestionList();
+    clearQuestionForm();refreshCustomQuestionList();returnToQuestionPosition(index);
     alert("Đã cập nhật câu hỏi thành công trên thiết bị này.");
   }else{
     customQuestions.push(q);DATA.push(q);saveCustomQuestions();clearQuestionForm();refreshCustomQuestionList();
     alert("Đã lưu câu hỏi. Câu hỏi sẽ được đưa vào lượt chơi ngẫu nhiên tiếp theo.");
   }
 };
-$("cancelEditQuestion").onclick=()=>clearQuestionForm();
+$("cancelEditQuestion").onclick=()=>{const index=editingQuestionIndex;clearQuestionForm();if(index!==null)returnToQuestionPosition(index);};
 
 let pendingBulkQuestions=[];
 const QUESTION_LEVELS=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];
