@@ -407,6 +407,22 @@ function rebuildDuplicateQuestionIndexes(){
   if(firstQuestionByKey.has(key))duplicateQuestionIndexes.add(index);
   else firstQuestionByKey.set(key,index);
  });
+ // Rà soát riêng thư mục Phân tích để bắt các câu cùng câu hỏi gốc,
+ // dù lời dẫn hoặc cách đảo vị trí đáp án có khác nhau.
+ const analysisFirstByKey=new Map();
+ DATA.forEach((q,index)=>{
+  if(String(q[1]||"").trim()!=="Phân tích")return;
+  let stem=String(q[2]||"").trim();
+  if(stem.includes(":"))stem=stem.slice(stem.lastIndexOf(":")+1);
+  const clauses=stem.split(/[?。.!;；]+/).map(part=>part.trim()).filter(Boolean);
+  if(clauses.length>1)stem=clauses[clauses.length-1];
+  const options=(q.slice(3,7)||[]).map(normalizeDuplicatePart).sort();
+  const correctIndex=["A","B","C","D"].indexOf(String(q[7]||"").trim().toUpperCase());
+  const correct=correctIndex>=0?normalizeDuplicatePart(q[3+correctIndex]):"";
+  const key=[normalizeDuplicatePart(stem),options.join("|"),correct].join("::");
+  if(analysisFirstByKey.has(key))duplicateQuestionIndexes.add(index);
+  else analysisFirstByKey.set(key,index);
+ });
  return DATA.length-duplicateQuestionIndexes.size;
 }
 const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
