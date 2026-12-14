@@ -770,7 +770,12 @@ function parseBulkQuestionText(source){
  return {valid,errors};
 }
 function bulkQuestionKey(q){
- return [q[0],q[2]].map(v=>String(v||"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"")).join("|");
+ const normalize=value=>String(value||"").toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/[^a-z0-9]/g,"");
+ const stem=normalize(q[2]);
+ const options=(q.slice(3,7)||[]).map(normalize).sort();
+ const answerIndex=["A","B","C","D"].indexOf(String(q[7]||"").trim().toUpperCase());
+ const correct=answerIndex>=0?normalize(q[3+answerIndex]):"";
+ return [normalize(q[0]),normalize(q[1]),stem,options.join("|"),correct].join("::");
 }
 $("bulkQuestionFile").addEventListener("change",async event=>{
  const file=event.target.files&&event.target.files[0];if(!file)return;
