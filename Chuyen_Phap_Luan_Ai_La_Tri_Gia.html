@@ -415,6 +415,11 @@ function rebuildDuplicateQuestionIndexes(){
  duplicateQuestionIndexes.clear();
  const firstQuestionByKey=new Map();
  DATA.forEach((q,index)=>{
+  // Giữ nguyên toàn bộ 1.565 câu nhập từ ngân hàng Kinh Trung Bộ.
+  // Không đưa các câu này vào bộ lọc trùng lặp chung.
+  const isTrungBoBank=String(q[9]||"").includes("Trung Bộ") ||
+    /^MN\\s*\\d+\\s*[–-]/i.test(String(q[10]||q[0]||""));
+  if(isTrungBoBank)return;
   const key=duplicateQuestionKey(q);
   if(firstQuestionByKey.has(key))duplicateQuestionIndexes.add(index);
   else firstQuestionByKey.set(key,index);
