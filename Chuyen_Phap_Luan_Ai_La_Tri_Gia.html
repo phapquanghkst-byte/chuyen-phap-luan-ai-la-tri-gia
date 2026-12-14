@@ -397,8 +397,7 @@ function duplicateQuestionKey(q){
  stem=normalizeDuplicatePart(stem);
  // Khi câu hỏi cốt lõi quá ngắn, dùng thêm phần giải thích để tránh gộp nhầm.
  const explanation=normalizeDuplicatePart(q[8]||"");
- const topic=normalizeDuplicatePart(q[10]||"");
- return [stem,options.join("|"),correct,stem.length<12?explanation:"",topic].join("::");
+ return [stem,options.join("|"),correct,stem.length<12?explanation:""].join("::");
 }
 function rebuildDuplicateQuestionIndexes(){
  duplicateQuestionIndexes.clear();
