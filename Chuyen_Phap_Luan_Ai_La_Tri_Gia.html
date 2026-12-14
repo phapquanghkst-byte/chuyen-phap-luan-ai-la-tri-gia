@@ -483,6 +483,23 @@ const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
       localStorage.setItem(MIGRATION_WISDOM_KEY,"done");
     }
   }
+  // Chuyển thêm 30 câu để tổng số câu được chuyển từ Thông hiểu sang Trí giả là 100.
+  const MIGRATION_WISDOM_100_KEY="chuyenPhapLuan_moveAdditional30UnderstandingToTriGia_v1";
+  if(localStorage.getItem(MIGRATION_WISDOM_100_KEY)!=="done"){
+    const targets=[];
+    DATA.forEach((q,index)=>{if(q[1]==="Thông hiểu"&&targets.length<30)targets.push(index);});
+    if(targets.length===30){
+      targets.forEach(index=>{
+        const updated=DATA[index].slice();updated[1]="Trí giả";DATA[index]=updated;
+        if(index>=customQuestionStartIndex)customQuestions[index-customQuestionStartIndex]=updated;
+        else {const originalIndex=questionDataOriginalIndexMap[index];if(Number.isInteger(originalIndex))questionOverrides[originalIndex]=updated;}
+      });
+      saveQuestionOverrides();saveCustomQuestions();
+      localStorage.setItem(MIGRATION_WISDOM_100_KEY,"done");
+    }else{
+      console.warn("Chưa đủ 30 câu Thông hiểu để hoàn tất mốc chuyển 100 câu sang Trí giả.");
+    }
+  }
   // Lọc trùng theo câu hỏi cốt lõi trên toàn bộ ngân hàng.
   return rebuildDuplicateQuestionIndexes();
 });
