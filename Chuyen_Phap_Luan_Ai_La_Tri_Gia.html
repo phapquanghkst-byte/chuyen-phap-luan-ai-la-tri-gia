@@ -412,17 +412,11 @@ function duplicateQuestionKey(q){
  const correct=correctIndex>=0?normalizeDuplicatePart(q[3+correctIndex]):"";
  return [stem,options.join("|"),correct].join("::");
 }
-function isImportedCanonicalBankQuestion(q){
- const sourceText=String(q?.[9]||"")+" "+String(q?.[10]||"");
- return sourceText.includes("Trung Bộ") || sourceText.includes("Ngân hàng Kinh Pháp Cú");
-}
 function rebuildDuplicateQuestionIndexes(){
  duplicateQuestionIndexes.clear();
  const firstQuestionByKey=new Map();
  DATA.forEach((q,index)=>{
-  // Giữ nguyên toàn bộ câu từ các ngân hàng Kinh Trung Bộ và Kinh Pháp Cú.
-  // Không đưa các câu này vào bộ lọc trùng lặp chung.
-  if(isImportedCanonicalBankQuestion(q))return;
+  // Áp dụng cùng một bộ lọc trùng cho toàn bộ ngân hàng, kể cả dữ liệu Trung Bộ và Pháp Cú.
   const key=duplicateQuestionKey(q);
   if(firstQuestionByKey.has(key))duplicateQuestionIndexes.add(index);
   else firstQuestionByKey.set(key,index);
