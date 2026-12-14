@@ -356,7 +356,7 @@ const EXTRA_DATA_READY=(async()=>{
   }
   // Nạp trọn bộ 423 câu Kinh Pháp Cú, giữ riêng trong ngân hàng.
   try{
-    const dhammaResponse=await fetch("./question-bank-phap-cu.json?v=1");
+    const dhammaResponse=await fetch("./question-bank-phap-cu.json?v=2");
     if(!dhammaResponse.ok)throw new Error("HTTP "+dhammaResponse.status);
     const dhammaBank=await dhammaResponse.json();
     if(!Array.isArray(dhammaBank)||dhammaBank.length!==423)throw new Error("Ngân hàng Pháp Cú không đủ 423 câu hoặc sai định dạng.");
@@ -424,15 +424,17 @@ function duplicateQuestionKey(q){
  const correct=correctIndex>=0?normalizeDuplicatePart(q[3+correctIndex]):"";
  return [stem,options.join("|"),correct].join("::");
 }
+function isImportedCanonicalBankQuestion(q){
+ const sourceText=String(q?.[9]||"")+" "+String(q?.[10]||"");
+ return sourceText.includes("Trung Bộ") || sourceText.includes("Ngân hàng Kinh Pháp Cú");
+}
 function rebuildDuplicateQuestionIndexes(){
  duplicateQuestionIndexes.clear();
  const firstQuestionByKey=new Map();
  DATA.forEach((q,index)=>{
-  // Giữ nguyên toàn bộ 1.565 câu nhập từ ngân hàng Kinh Trung Bộ.
+  // Giữ nguyên toàn bộ câu từ các ngân hàng Kinh Trung Bộ và Kinh Pháp Cú.
   // Không đưa các câu này vào bộ lọc trùng lặp chung.
-  const sourceText=String(q[9]||"")+" "+String(q[10]||"");
-  const isImportedCanonicalBank=sourceText.includes("Trung Bộ") || sourceText.includes("Ngân hàng Kinh Pháp Cú");
-  if(isImportedCanonicalBank)return;
+  if(isImportedCanonicalBankQuestion(q))return;
   const key=duplicateQuestionKey(q);
   if(firstQuestionByKey.has(key))duplicateQuestionIndexes.add(index);
   else firstQuestionByKey.set(key,index);
@@ -777,9 +779,11 @@ function shuffleQuestions(){
         if(duplicateQuestionIndexes.has(i))return;
         const difficulty=q[1];
         const fingerprint=fingerprintQuestion(q);
-        if(difficulty===level&&!usedIndexes.has(i)&&!seenQuestionFingerprints.has(fingerprint)){
+        const preserveImportedQuestion=isImportedCanonicalBankQuestion(q);
+        if(difficulty===level&&!usedIndexes.has(i)&&(preserveImportedQuestion||!seenQuestionFingerprints.has(fingerprint))){
           candidates.push(i);
-          seenQuestionFingerprints.add(fingerprint);
+          // Không loại câu thuộc hai ngân hàng đã nhập đầy đủ chỉ vì fingerprint trùng.
+          if(!preserveImportedQuestion)seenQuestionFingerprints.add(fingerprint);
         }
       });
       for(let i=candidates.length-1;i>0;i--){
