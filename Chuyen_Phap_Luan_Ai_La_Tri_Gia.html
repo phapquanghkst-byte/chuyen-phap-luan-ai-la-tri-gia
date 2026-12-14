@@ -1084,7 +1084,7 @@ function answer(choice){
    : '<p>' + escapeHTML(q[8]) + '</p>';
  $("result").innerHTML = "";
  setTimeout(()=>{$("result").innerHTML=resultHeading+resultBody;},4000);
- if(!ok){stopVictoryMusic();setTimeout(()=>{const correctButton=document.querySelectorAll(".ans")[correct];if(correctButton)correctButton.classList.add("good","reveal-now");wrongAnswerContinue=()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";};$("nextQuestion").textContent="TIẾP TỤC ▶";$("clock").hidden=true;$("clockLabel").hidden=true;$("nextQuestion").classList.remove("hidden");},4000);speakWrongAnswer(q,q[7],q[3+correct],()=>{});return}
+ if(!ok){stopVictoryMusic();const finishWrongAnswer=()=>{$("milestone").classList.add("hidden");$("finalText").textContent=`Bạn trả lời đúng ${score} câu. Hành trình dừng tại câu ${n+1}/60.`;$("finishMeme").innerHTML=memeHtml;$("finishMeme").classList.toggle("hidden",!memeHtml);$("finish").classList.remove("hidden");$("play").classList.add("hidden");$("progress").textContent="KẾT THÚC";};setTimeout(()=>{const correctButton=document.querySelectorAll(".ans")[correct];if(correctButton)correctButton.classList.add("good","reveal-now");},4000);speakWrongAnswer(q,q[7],q[3+correct],finishWrongAnswer);return}
  if((n+1)%10===0){
   stopQuestionSpeech();
   setTimeout(()=>{
