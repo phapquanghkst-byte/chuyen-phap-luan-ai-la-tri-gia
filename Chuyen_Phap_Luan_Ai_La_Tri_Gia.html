@@ -421,7 +421,6 @@ function saveQuestionOverrides(){localStorage.setItem(OVERRIDE_KEY,JSON.stringif
 let editingQuestionIndex=null;
 function deleteQuestionAt(index){
  const q=DATA[index];if(!q)return;
- if(!confirm("Bạn có chắc muốn xóa câu hỏi này khỏi ngân hàng? Thao tác này không thể tự hoàn tác."))return;
  const signature=JSON.stringify(q);
  const customIndex=customQuestions.findIndex(item=>JSON.stringify(item)===signature);
  if(customIndex>=0){customQuestions.splice(customIndex,1);saveCustomQuestions();}
