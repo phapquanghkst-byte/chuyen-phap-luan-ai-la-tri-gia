@@ -444,7 +444,7 @@ const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
     if(!response.ok)throw new Error("Không tải được "+name+" ("+response.status+")");
     return response.text();
    }));
-   const backup=JSON.parse(backupTexts.join("\\n"));
+   const backup=JSON.parse(backupTexts.join("\n"));
    if(backup.format!=="chuyen-phap-luan-question-backup"||backup.version!==2||!Array.isArray(backup.customQuestions)||!backup.questionOverrides)throw new Error("Tệp sao lưu không đúng định dạng.");
    const knownQuestions=new Set(customQuestions.map(q=>JSON.stringify(q)));
    let addedQuestions=0;
