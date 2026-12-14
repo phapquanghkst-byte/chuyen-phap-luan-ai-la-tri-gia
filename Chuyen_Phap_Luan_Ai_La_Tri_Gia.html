@@ -435,6 +435,33 @@ const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
   if(storedQuestions)customQuestions=storedQuestions;
   else if(customQuestions.length)await saveCustomQuestions();
  }catch(error){console.warn("Không thể mở kho IndexedDB; đang dùng dữ liệu dự phòng trên thiết bị.",error);}
+ const BACKUP_SEED_KEY="chuyenPhapLuan_backupSeed_20261214_v1";
+ if(localStorage.getItem(BACKUP_SEED_KEY)!=="done"){
+  try{
+   const backupParts=["question-bank-backup-part-01.txt","question-bank-backup-part-02.txt","question-bank-backup-part-03.txt","question-bank-backup-part-04.txt","question-bank-backup-part-05.txt","question-bank-backup-part-06.txt","question-bank-backup-part-07.txt","question-bank-backup-part-08.txt"];
+   const backupTexts=await Promise.all(backupParts.map(async name=>{
+    const response=await fetch("./"+name+"?v=20261214");
+    if(!response.ok)throw new Error("Không tải được "+name+" ("+response.status+")");
+    return response.text();
+   }));
+   const backup=JSON.parse(backupTexts.join("\\n"));
+   if(backup.format!=="chuyen-phap-luan-question-backup"||backup.version!==2||!Array.isArray(backup.customQuestions)||!backup.questionOverrides)throw new Error("Tệp sao lưu không đúng định dạng.");
+   const knownQuestions=new Set(customQuestions.map(q=>JSON.stringify(q)));
+   let addedQuestions=0;
+   backup.customQuestions.forEach(q=>{
+    if(Array.isArray(q)&&!knownQuestions.has(JSON.stringify(q))){customQuestions.push(q);knownQuestions.add(JSON.stringify(q));addedQuestions++;}
+   });
+   questionOverrides={...questionOverrides,...backup.questionOverrides};
+   localStorage.setItem(OVERRIDE_KEY,JSON.stringify(questionOverrides));
+   const localDeleted=JSON.parse(localStorage.getItem("chuyenPhapLuan_deletedQuestionKeys_v1")||"[]");
+   const mergedDeleted=new Set(Array.isArray(localDeleted)?localDeleted:[]);
+   (Array.isArray(backup.deletedQuestionKeys)?backup.deletedQuestionKeys:[]).forEach(key=>mergedDeleted.add(key));
+   localStorage.setItem("chuyenPhapLuan_deletedQuestionKeys_v1",JSON.stringify([...mergedDeleted]));
+   await saveCustomQuestions();
+   localStorage.setItem(BACKUP_SEED_KEY,"done");
+   console.info("Đã khôi phục bản sao lưu:",addedQuestions,"câu mới,",Object.keys(backup.questionOverrides).length,"câu chỉnh sửa.");
+  }catch(backupError){console.warn("Chưa khôi phục được bản sao lưu câu hỏi; dữ liệu hiện có vẫn được giữ nguyên.",backupError);}
+ }
  Object.keys(questionOverrides).forEach(k=>{
   const originalIndex=Number(k);
   const currentIndex=questionDataOriginalIndexMap.indexOf(originalIndex);
