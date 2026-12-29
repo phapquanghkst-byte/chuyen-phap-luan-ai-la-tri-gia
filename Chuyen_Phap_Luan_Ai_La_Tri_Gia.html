@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Chuyển Pháp Luân – Ai là Trí Giả</title>
+<title>Chuyển Pháp Luân – Ai là Trí Giả | V1.1.0</title>
+<meta name="application-version" content="1.1.0">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#061b39;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 main{width:calc(100% - 16px);max-width:425px;margin:auto;padding:14px}.board{background:linear-gradient(145deg,#082b59,#0d3d70);border:2px solid #b99b58;border-radius:18px;padding:18px;box-shadow:0 12px 35px #0008}
@@ -253,7 +254,7 @@ document.addEventListener("touchend",e=>{
 },{passive:false});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></head><body><main><section class="board">
-<header><button id="meritBadge" class="merit-badge" type="button" aria-label="Dùng điểm công đức khôi phục quyền trợ giúp" title="Dùng điểm công đức khôi phục quyền trợ giúp" hidden>🌟 CÔNG ĐỨC: <b id="meritPoints">0</b><small>NHẤN ĐỂ KHÔI PHỤC QUYỀN TRỢ GIÚP</small></button><button id="musicMode" type="button" aria-label="Nhạc nền đang tắt" title="Nhạc nền đang tắt · Nhấn để đổi nhạc">♫</button><span id="musicStatus" class="sub" hidden></span><h2 id="gameTitle">AI LÀ TRÍ GIẢ</h2></header>
+<header><button id="meritBadge" class="merit-badge" type="button" aria-label="Dùng điểm công đức khôi phục quyền trợ giúp" title="Dùng điểm công đức khôi phục quyền trợ giúp" hidden>🌟 CÔNG ĐỨC: <b id="meritPoints">0</b><small>NHẤN ĐỂ KHÔI PHỤC QUYỀN TRỢ GIÚP</small></button><button id="musicMode" type="button" aria-label="Nhạc nền đang tắt" title="Nhạc nền đang tắt · Nhấn để đổi nhạc">♫</button><span id="musicStatus" class="sub" hidden></span><h2 id="gameTitle">AI LÀ TRÍ GIẢ</h2><small id="gameVersion" style="display:block;margin-top:3px;color:#d5e5fa;font-size:9px;letter-spacing:1px;font-weight:700">PHIÊN BẢN V1.1.0 · CHỐNG LẶP CÂU HỎI</small></header>
 
 <div class="line"></div>
 <div class="top"><div><b id="progress">SẴN SÀNG</b><div class="sub" id="source">5 BỘ KINH NIKĀYA</div></div><div class="timer ornament"><span id="clock">60</span><small id="clockLabel">GIÂY</small><button class="btn hidden" id="nextQuestion" type="button">TIẾP THEO ▶</button></div></div>
@@ -872,7 +873,10 @@ function shuffleQuestions(){
         if(duplicateQuestionIndexes.has(i)||usedIndexes.has(i))return;
         if(q[1]===level)candidates.push(i);
       });
+      // Ưu tiên câu ít xuất hiện trong các lượt trước; số lần xuất hiện
+      // được lưu trên thiết bị qua QUESTION_APPEARANCE_KEY.
       shuffleList(candidates);
+      candidates.sort((a,b)=>Number(questionAppearanceCounts[String(DATA[a][2]||"")]||0)-Number(questionAppearanceCounts[String(DATA[b][2]||"")]||0));
       // Tách trước theo bộ kinh/nguồn tư liệu, sau đó chia tiếp theo chủ đề.
       const collections=new Map();
       candidates.forEach(i=>{
@@ -888,8 +892,14 @@ function shuffleQuestions(){
       collections.forEach(topicGroups=>{
         const topicKeys=shuffleList([...topicGroups.keys()]);
         const queue=[];
-        topicKeys.forEach(topic=>queue.push(topicGroups.get(topic).shift()));
+        const appearanceCount=i=>Number(questionAppearanceCounts[String(DATA[i][2]||"")]||0);
+        topicKeys.forEach(topic=>{
+          const group=topicGroups.get(topic);
+          group.sort((a,b)=>appearanceCount(a)-appearanceCount(b));
+          queue.push(group.shift());
+        });
         const leftovers=shuffleList([...topicGroups.values()].flat());
+        leftovers.sort((a,b)=>appearanceCount(a)-appearanceCount(b));
         queue.push(...leftovers);
         sourceQueues.push(queue);
       });
