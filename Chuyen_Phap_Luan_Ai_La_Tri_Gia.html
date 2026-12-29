@@ -532,6 +532,7 @@ const QUESTION_BANK_READY=EXTRA_DATA_READY.then(async()=>{
 function saveCustomQuestions(){localStorage.setItem(CUSTOM_KEY,JSON.stringify(customQuestions));}
 function saveQuestionOverrides(){localStorage.setItem(OVERRIDE_KEY,JSON.stringify(questionOverrides));}
 let editingQuestionIndex=null;
+let editingQuestionReturnScrollY=null;
 function deleteQuestionAt(index){
  const q=DATA[index];if(!q)return;
  const signature=JSON.stringify(q);
@@ -675,7 +676,10 @@ function returnToQuestionPosition(index){
   });
 }
 function editQuestionAt(index){
-  const q=DATA[index];if(!q)return;editingQuestionIndex=index;
+  const q=DATA[index];if(!q)return;
+  // Ghi nhớ đúng vị trí danh sách trước khi mở biểu mẫu chỉnh sửa.
+  editingQuestionReturnScrollY=window.scrollY;
+  editingQuestionIndex=index;
   $("addQuestionForm").hidden=false;$("toggleAddQuestionForm").textContent="▾ ĐÓNG BIỂU MẪU";$("toggleAddQuestionForm").setAttribute("aria-expanded","true");
   $("newCategory").value=q[0];$("newDifficulty").value=q[1];$("newQuestion").value=q[2];
   $("newA").value=q[3];$("newB").value=q[4];$("newC").value=q[5];$("newD").value=q[6];
@@ -714,17 +718,22 @@ $("saveQuestion").onclick=()=>{
   if(ids.some(id=>!$(id).value.trim())){alert("Vui lòng điền chủ đề, câu hỏi, đủ 4 phương án và phần giải thích.");return;}
   const q=[$("newCategory").value.trim(),$("newDifficulty").value,$("newQuestion").value.trim(),$("newA").value.trim(),$("newB").value.trim(),$("newC").value.trim(),$("newD").value.trim(),$("newCorrect").value,$("newExplanation").value.trim(),$("newSource").value.trim(),$("newTopic").value.trim(),$("newCollection").value.trim(),$("newCompiler").value.trim()];
   if(editingQuestionIndex!==null){
-    const index=editingQuestionIndex;DATA[index]=q;
+    const index=editingQuestionIndex;
+    const returnScrollY=editingQuestionReturnScrollY;
+    DATA[index]=q;
     if(index>=customQuestionStartIndex){customQuestions[index-customQuestionStartIndex]=q;saveCustomQuestions();}
     else{const originalIndex=questionDataOriginalIndexMap[index];if(Number.isInteger(originalIndex)){questionOverrides[originalIndex]=q;saveQuestionOverrides();}}
-    clearQuestionForm();refreshCustomQuestionList();$("addQuestionForm").hidden=true;$("toggleAddQuestionForm").textContent="＋ THÊM CÂU HỎI";$("toggleAddQuestionForm").setAttribute("aria-expanded","false");returnToQuestionPosition(index);
+    clearQuestionForm();refreshCustomQuestionList();$("addQuestionForm").hidden=true;$("toggleAddQuestionForm").textContent="＋ THÊM CÂU HỎI";$("toggleAddQuestionForm").setAttribute("aria-expanded","false");
+    // Không nhảy sang thư mục cấp độ mới: trở lại đúng tọa độ cuộn trước khi sửa.
+    if(Number.isFinite(returnScrollY))requestAnimationFrame(()=>window.scrollTo(0,returnScrollY));
+    editingQuestionReturnScrollY=null;
     alert("Đã cập nhật câu hỏi thành công trên thiết bị này.");
   }else{
     customQuestions.push(q);DATA.push(q);saveCustomQuestions();clearQuestionForm();$("addQuestionForm").hidden=true;$("toggleAddQuestionForm").textContent="＋ THÊM CÂU HỎI";$("toggleAddQuestionForm").setAttribute("aria-expanded","false");refreshCustomQuestionList();
     alert("Đã lưu câu hỏi. Câu hỏi sẽ được đưa vào lượt chơi ngẫu nhiên tiếp theo.");
   }
 };
-$("cancelEditQuestion").onclick=()=>{const index=editingQuestionIndex;clearQuestionForm();$("addQuestionForm").hidden=true;$("toggleAddQuestionForm").textContent="＋ THÊM CÂU HỎI";$("toggleAddQuestionForm").setAttribute("aria-expanded","false");if(index!==null)returnToQuestionPosition(index);};
+$("cancelEditQuestion").onclick=()=>{const returnScrollY=editingQuestionReturnScrollY;clearQuestionForm();$("addQuestionForm").hidden=true;$("toggleAddQuestionForm").textContent="＋ THÊM CÂU HỎI";$("toggleAddQuestionForm").setAttribute("aria-expanded","false");if(Number.isFinite(returnScrollY))requestAnimationFrame(()=>window.scrollTo(0,returnScrollY));editingQuestionReturnScrollY=null;};
 
 let pendingBulkQuestions=[];
 const QUESTION_LEVELS=["Nhận biết","Thông hiểu","Phân tích","Vận dụng","Uyên bác","Trí giả"];
